@@ -258,6 +258,7 @@ void ShowroomWindow::RenderCatalogSidebar(guikit::Context& ui) {
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewTreeView),       {.text = "TreeView",     .icon = guikit::Icon::Folder()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewMarkdown),       {.text = "Markdown",     .icon = guikit::Icon::Edit()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewCodeEditor),     {.text = "Code Editor",  .icon = guikit::Icon::Edit()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewConsole),        {.text = "Console",      .icon = guikit::Icon::Play()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewImageView),      {.text = "Image View",   .icon = guikit::Icon::Eye()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewSchematic2D),    {.text = "Schematic 2D", .icon = guikit::Icon::Search()});
 
@@ -552,7 +553,8 @@ void ShowroomWindow::RenderWorkspace(guikit::Context& ui) {
                     m_selectedCategory == NavCategory::SurfaceBottomPanel ||
                     m_selectedCategory == NavCategory::SurfaceStatusBar ||
                     m_selectedCategory == NavCategory::SurfaceHeaderBar ||
-                    m_selectedCategory == NavCategory::SurfaceDockArea
+                    m_selectedCategory == NavCategory::SurfaceDockArea ||
+                    m_selectedCategory == NavCategory::ViewConsole
                 );
                 const keel::StringRef title = extActive
                     ? m_extensions[keel::as<keel::usize>(m_selectedExtension)].title
@@ -585,7 +587,7 @@ void ShowroomWindow::RenderBottomStatusBar(guikit::Context& ui) {
 
         sb.Spacer();
 
-        static const keel::StaticArray<guikit::CommandPaletteItem, 25> kGlobalCommands = {{
+        static const keel::StaticArray<guikit::CommandPaletteItem, 26> kGlobalCommands = {{
             {.text = "Go to Theme Studio (Palette × Chrome × Fill)", .category = "Style",    .description = "Presets, ChromeStyle, FillStyle, WCAG & JSON", .icon = guikit::Icon::Eye()},
             {.text = "Go to Localization",                           .category = "Style",    .description = "Locale, CLDR Plurals, UTF-8 JSON & Regional Formats", .icon = guikit::Icon::Info()},
             {.text = "Go to Element Form-Field Wrapper",             .category = "Layout",   .description = "5 ElementLayout modes & composite slots",      .icon = guikit::Icon::Settings()},
@@ -607,6 +609,7 @@ void ShowroomWindow::RenderBottomStatusBar(guikit::Context& ui) {
             {.text = "Go to ColorPicker HSV/HEX",                    .category = "Fields",   .description = "2D SV canvas, hue & alpha sliders",            .icon = guikit::Icon::Eye()},
             {.text = "Go to LevelMeter / Segmented VU Meter",        .category = "Display",  .description = "LED dB meters, peak-hold & clip LED",          .icon = guikit::Icon::Play()},
             {.text = "Go to Table / Virtualized Grid",               .category = "Views",    .description = "100,000 rows virtualized data grid",           .icon = guikit::Icon::Copy()},
+            {.text = "Go to Console / Interactive REPL & Log Viewer",.category = "Views",    .description = "REPL prompt, Tab-completion, streaming & filters", .icon = guikit::Icon::Play()},
             {.text = "Toggle Preview Dark / Light Theme",            .category = "Style",    .description = "Switch stage palette mode (Theme Studio)",     .icon = guikit::Icon::Refresh()},
             {.text = "Cycle UI Language (EN / RU / DE / FR)",        .category = "Style",    .description = "Switch shell & preview Locale live",           .icon = guikit::Icon::Refresh()},
             {.text = "Toggle Generated C++20 Code Panel",            .category = "View",     .description = "Show or hide bottom code generator",           .icon = guikit::Icon::Eye()},
@@ -650,16 +653,17 @@ void ShowroomWindow::RenderBottomStatusBar(guikit::Context& ui) {
                 case 18: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldColorPicker; break;
                 case 19: m_selectedExtension = -1; m_selectedCategory = NavCategory::DisplayLevelMeter; break;
                 case 20: m_selectedExtension = -1; m_selectedCategory = NavCategory::ViewTable; break;
-                case 21:
+                case 21: m_selectedExtension = -1; m_selectedCategory = NavCategory::ViewConsole; break;
+                case 22:
                     m_demoCtx.TogglePreviewDarkLight();
                     break;
-                case 22:
+                case 23:
                     ApplyShowroomLocale((m_demoCtx.shellLocaleIdx + 1u) % 4u);
                     break;
-                case 23:
+                case 24:
                     m_demoCtx.previewShowCode = !m_demoCtx.previewShowCode;
                     break;
-                case 24:
+                case 25:
                     SetShellFloating(!IsShellFloating());
                     break;
                 default: break;
@@ -741,6 +745,7 @@ void ShowroomWindow::DispatchInspector(guikit::Context& ui, NavCategory cat, Sho
         &RenderTreeViewInspector,
         &RenderMarkdownInspector,
         &RenderCodeEditorInspector,
+        &RenderConsoleInspector,
         &RenderImageViewInspector,
         &RenderSchematicInspector,
     };
@@ -824,6 +829,7 @@ void ShowroomWindow::DispatchSandboxStage(guikit::Context& ui, NavCategory cat, 
         &RenderTreeViewStage,
         &RenderMarkdownStage,
         &RenderCodeEditorStage,
+        &RenderConsoleStage,
         &RenderImageViewStage,
         &RenderSchematicStage,
     };
@@ -907,6 +913,7 @@ keel::String ShowroomWindow::DispatchCodeGenerator(NavCategory cat, const Showro
         &GenerateTreeViewCode,
         &GenerateMarkdownCode,
         &GenerateCodeEditorCode,
+        &GenerateConsoleCode,
         &GenerateImageViewCode,
         &GenerateSchematicCode,
     };

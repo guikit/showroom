@@ -54,6 +54,7 @@ struct CodeEditorState {
     };
 
     guikit::TextDocument editorDoc{};
+    guikit::CodeEditorController editorCtrl{};
     keel::f64 lastLoadMs = 0.0;
     keel::Array<keel::usize> breakpoints{};
     keel::usize executionLine = 14;
@@ -230,6 +231,8 @@ struct CodeEditorState {
     void LoadPreset(keel::usize mode) {
         syntaxMode = mode;
         stepCounter = 0;
+        editorCtrl.ClearCompletions();
+        editorCtrl.ScrollToTop();
         const keel::u64 t0 = keel::monotonic_ns();
         if (mode == 0) { // C++20
             editorDoc.SetText(
@@ -654,8 +657,70 @@ void RenderCodeEditorStage(guikit::Context& ui, ShowroomContext& ctx) {
             .debugToolbarAlign = dbgAlign,
             .diagnostics = s_state.diagnostics,
             .inlineValues = s_state.inlineValues,
-            .debugVariables = s_state.debugVariables
+            .debugVariables = s_state.debugVariables,
+            .controller = &s_state.editorCtrl,
+            .contextMenu = [&](guikit::MenuScope& menu) {
+                if (s_state.executionLine > 0u) {
+                    if (menu.Item("Jump to Execution Line")) {
+                        s_state.editorCtrl.NavigateTo(s_state.executionLine, 1u);
+                        s_state.editorCtrl.RequestFocus();
+                    }
+                }
+                if (menu.Item("Reload Active Preset")) {
+                    s_state.LoadPreset(s_state.syntaxMode);
+                }
+            }
         });
+    }
+
+    if (resp.completionRequested) {
+        keel::Array<guikit::CodeCompletionItem> items;
+        const keel::StringRef pfx = resp.completionPrefix;
+        auto matchesPrefix = [&](keel::StringRef s) noexcept -> bool {
+            if (pfx.empty()) return true;
+            if (s.size() < pfx.size()) return false;
+            for (keel::usize i = 0u; i < pfx.size(); ++i) {
+                if (keel::to_ascii_lower(s[i]) != keel::to_ascii_lower(pfx[i])) return false;
+            }
+            return true;
+        };
+        for (const auto& dv : s_state.debugVariables) {
+            if (!dv.name.empty() && matchesPrefix(dv.name)) {
+                items.push_back(guikit::CodeCompletionItem{
+                    .label = dv.name,
+                    .detail = dv.type,
+                    .kind = guikit::CodeCompletionKind::Variable
+                });
+            }
+        }
+        for (keel::StringRef fn : synCfg.builtins) {
+            if (matchesPrefix(fn) && items.size() < 24u) {
+                items.push_back(guikit::CodeCompletionItem{
+                    .label = fn,
+                    .kind = guikit::CodeCompletionKind::Function
+                });
+            }
+        }
+        for (keel::StringRef ty : synCfg.types) {
+            if (matchesPrefix(ty) && items.size() < 32u) {
+                items.push_back(guikit::CodeCompletionItem{
+                    .label = ty,
+                    .kind = guikit::CodeCompletionKind::Type
+                });
+            }
+        }
+        for (keel::StringRef kw : synCfg.keywords) {
+            if (matchesPrefix(kw) && items.size() < 40u) {
+                items.push_back(guikit::CodeCompletionItem{
+                    .label = kw,
+                    .kind = guikit::CodeCompletionKind::Keyword
+                });
+            }
+        }
+        if (!items.empty()) {
+            const keel::usize repStart = resp.completionCursor - pfx.size();
+            s_state.editorCtrl.SetCompletions(items.as_ref(), repStart, resp.completionCursor);
+        }
     }
 
     if (resp.lineDelta != 0 && s_state.syntaxMode < 5u) {

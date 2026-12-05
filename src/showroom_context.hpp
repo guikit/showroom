@@ -84,6 +84,7 @@ enum class NavCategory : keel::u8 {
     ViewTreeView,
     ViewMarkdown,
     ViewCodeEditor,
+    ViewConsole,
     ViewImageView,
     ViewSchematic2D
 };
@@ -203,6 +204,7 @@ constexpr bool IsFullStageCategory(NavCategory cat) noexcept {
            cat == NavCategory::ViewTreeView ||
            cat == NavCategory::ViewMarkdown ||
            cat == NavCategory::ViewCodeEditor ||
+           cat == NavCategory::ViewConsole ||
            cat == NavCategory::ViewImageView ||
            cat == NavCategory::ViewSchematic2D;
 }
@@ -319,6 +321,7 @@ constexpr keel::StringRef CategoryDisplayTitle(NavCategory cat) noexcept {
         case NavCategory::ViewTreeView:       return "TreeView — Hierarchical Node Explorer";
         case NavCategory::ViewMarkdown:       return "Markdown — Rich Document Renderer";
         case NavCategory::ViewCodeEditor:     return "Code Editor (TextArea) — Syntax Highlighting, Minimap & Debugger";
+        case NavCategory::ViewConsole:        return "Console — Interactive REPL, Tab-Completion & Streaming Log Viewer";
         case NavCategory::ViewImageView:      return "Image View — 16-bit Scientific Inspector";
         case NavCategory::ViewSchematic2D:    return "Schematic 2D — Node Graph Canvas";
     }
@@ -743,6 +746,9 @@ struct ShowroomContext {
         static constexpr keel::StaticArray<keel::StringRef, 3> kTable = {
             "Interactive Grid", "100k Virtualized", "Wide Grid (24 cols)"
         };
+        static constexpr keel::StaticArray<keel::StringRef, 2> kConsole = {
+            "Interactive REPL", "Dual-View (Shared Buffer)"
+        };
         static constexpr keel::StaticArray<keel::StringRef, 2> kImageView = {
             "16-bit Monochrome", "RGB Multi-Channel"
         };
@@ -757,6 +763,7 @@ struct ShowroomContext {
             case NavCategory::OverlayTooltip:    return kTooltip;
             case NavCategory::DisplayLevelMeter: return kLevelMeter;
             case NavCategory::ViewTable:         return kTable;
+            case NavCategory::ViewConsole:       return kConsole;
             case NavCategory::ViewImageView:     return kImageView;
             default:                             return {};
         }
@@ -1608,6 +1615,10 @@ keel::String GenerateMarkdownCode(const ShowroomContext& ctx);
 void RenderCodeEditorInspector(guikit::Context& ui, ShowroomContext& ctx);
 void RenderCodeEditorStage(guikit::Context& ui, ShowroomContext& ctx);
 keel::String GenerateCodeEditorCode(const ShowroomContext& ctx);
+
+void RenderConsoleInspector(guikit::Context& ui, ShowroomContext& ctx);
+void RenderConsoleStage(guikit::Context& ui, ShowroomContext& ctx);
+keel::String GenerateConsoleCode(const ShowroomContext& ctx);
 
 // ============================================================================
 // 4. 2D SCENES (Interactive Vector Viewports)

@@ -103,6 +103,7 @@ set(GUIKIT_SHOWROOM_SOURCES
     src/views/tree_view_screen.cpp
     src/views/markdown_screen.cpp
     src/views/code_editor_screen.cpp
+    src/views/console_screen.cpp
     src/views/image_view_screen.cpp
     src/views/schematic_screen.cpp
     # 10. MODULES
