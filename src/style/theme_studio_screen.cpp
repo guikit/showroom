@@ -16,9 +16,9 @@ namespace {
         case guikit::ThemePreset::IndustrialLight:   return "IndustrialLight";
         case guikit::ThemePreset::HighContrastDark:  return "HighContrastDark";
         case guikit::ThemePreset::HighContrastLight: return "HighContrastLight";
-        case guikit::ThemePreset::Classic98:         return "Classic98";
         case guikit::ThemePreset::Pulse:             return "Pulse";
         case guikit::ThemePreset::PulseLight:        return "PulseLight";
+        case guikit::ThemePreset::Classic98:         return "Classic98";
         case guikit::ThemePreset::Commander:         return "Commander";
     }
     return "Dark";
@@ -32,7 +32,7 @@ namespace {
         case guikit::ChromeStyle::Brutalist: return "Brutalist";
         case guikit::ChromeStyle::Glass:     return "Glass";
         case guikit::ChromeStyle::Luminous:  return "Luminous";
-        case guikit::ChromeStyle::TextMode:  return "TextMode";
+        case guikit::ChromeStyle::Terminal:  return "Terminal";
     }
     return "Modern";
 }
@@ -1108,7 +1108,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, ShowroomContext& ctx) {
                 if (guikit::Button(ui, {.text = "Industrial x Brutal", .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Warning})) {
                     applyCombo(guikit::ThemePreset::Industrial, guikit::ChromeStyle::Brutalist, guikit::FillStyle::Solid);
                 }
-                if (guikit::Button(ui, {.text = "Pulse x Glass", .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Primary})) {
+                if (guikit::Button(ui, {.text = "Pulse Dark x Glass", .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Primary})) {
                     applyCombo(guikit::ThemePreset::Pulse, guikit::ChromeStyle::Glass, guikit::FillStyle::Gradient);
                 }
                 if (guikit::Button(ui, {.text = "Pulse Light", .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Success})) {
@@ -1127,10 +1127,10 @@ void RenderThemeStudioInspector(guikit::Context& ui, ShowroomContext& ctx) {
                     applyCombo(guikit::ThemePreset::Dracula, guikit::ChromeStyle::Luminous, guikit::FillStyle::Gradient);
                 }
                 if (guikit::Button(ui, {.text = "Commander", .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Info})) {
-                    applyCombo(guikit::ThemePreset::Commander, guikit::ChromeStyle::TextMode, guikit::FillStyle::Solid);
+                    applyCombo(guikit::ThemePreset::Commander, guikit::ChromeStyle::Terminal, guikit::FillStyle::Solid);
                 }
-                if (guikit::Button(ui, {.text = "Nord x Text Mode", .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Primary})) {
-                    applyCombo(guikit::ThemePreset::Nord, guikit::ChromeStyle::TextMode, guikit::FillStyle::Solid);
+                if (guikit::Button(ui, {.text = "Nord x Terminal", .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Primary})) {
+                    applyCombo(guikit::ThemePreset::Nord, guikit::ChromeStyle::Terminal, guikit::FillStyle::Solid);
                 }
             }
         }
