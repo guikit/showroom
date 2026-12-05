@@ -1,0 +1,10 @@
+build/
+build-*/
+build_native/
+build_sdl/
+build_wasm*/
+dist/
+.emsdk/
+.cache/
+.DS_Store
+*.user

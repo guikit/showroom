@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>GuiKit Showroom — C++20 Immediate Mode Vector GUI</title>
+    <link rel="icon" type="image/png" href="data:image/png;base64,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" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b0f17;
+            color: #e2e8f0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            border: 0 none;
+            outline: none;
+            background-color: #0b0f17;
+        }
+        #loader {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background-color: #0b0f17;
+            z-index: 10;
+            transition: opacity 0.25s ease;
+        }
+        #loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(59, 130, 246, 0.2);
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        #status {
+            font-size: 13px;
+            letter-spacing: 0.02em;
+            color: #94a3b8;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="loader">
+        <div class="spinner"></div>
+        <div id="status">Loading GuiKit Showroom (WebAssembly)...</div>
+    </div>
+    <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+    <script type="text/javascript">
+        var statusElement = document.getElementById('status');
+        var loaderElement = document.getElementById('loader');
+        var canvasElement = document.getElementById('canvas');
+
+        var Module = {
+            canvas: (function() {
+                canvasElement.addEventListener("webglcontextlost", function(e) {
+                    alert('WebGL context lost. Please reload the page.');
+                    e.preventDefault();
+                }, false);
+                return canvasElement;
+            })(),
+            setStatus: function(text) {
+                if (!text) {
+                    loaderElement.classList.add('hidden');
+                } else if (statusElement) {
+                    statusElement.textContent = text;
+                }
+            },
+            onRuntimeInitialized: function() {
+                loaderElement.classList.add('hidden');
+            }
+        };
+    </script>
+    {{{ SCRIPT }}}
+</body>
+</html>
