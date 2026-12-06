@@ -34,12 +34,12 @@ void RenderContextMenuInspector(guikit::Context& ui, ShowroomContext& ctx) {
 
 void RenderContextMenuStage(guikit::Context& ui, ShowroomContext& ctx) {
     const keel::StaticArray<guikit::ContextMenuItem, 6> menuItems = {{
-        {.text = "Edit Properties", .shortcut = "Enter",  .icon = guikit::Icon::Edit()},
-        {.text = "Copy Settings",   .shortcut = "Ctrl+C", .icon = guikit::Icon::Copy(), .separatorAfter = true},
-        {.text = "Add Bookmark",    .shortcut = "Ctrl+B", .checked = s_cm.itemBookmarked, .hasCheck = true},
-        {.text = "Snap to Grid",    .shortcut = "Ctrl+G", .checked = s_cm.itemGridSnap,   .hasCheck = true},
-        {.text = "Lock Position",   .shortcut = "Ctrl+L", .separatorAfter = true, .checked = s_cm.itemLocked, .hasCheck = true},
-        {.text = "Delete Item",     .shortcut = "Del",    .icon = guikit::Icon::Trash(), .variant = guikit::UiVariant::Danger}
+        {.text = "Edit Properties", .action = guikit::KeyAction::Confirm,               .icon = guikit::Icon::Edit()},
+        {.text = "Copy Settings",   .action = guikit::KeyAction::Copy,                  .icon = guikit::Icon::Copy(), .separatorAfter = true},
+        {.text = "Add Bookmark",    .chord = guikit::KeyChord::Primary(guikit::Key::M), .checked = s_cm.itemBookmarked, .hasCheck = true},
+        {.text = "Snap to Grid",    .chord = guikit::KeyChord::Primary(guikit::Key::G), .checked = s_cm.itemGridSnap,   .hasCheck = true},
+        {.text = "Lock Position",   .chord = guikit::KeyChord::Primary(guikit::Key::L), .separatorAfter = true, .checked = s_cm.itemLocked, .hasCheck = true},
+        {.text = "Delete Item",     .action = guikit::KeyAction::DeleteNextChar,        .icon = guikit::Icon::Trash(), .variant = guikit::UiVariant::Danger}
     }};
 
     const auto zoneTrigger = (s_cm.triggerModeIdx == 0)
@@ -122,12 +122,12 @@ keel::String GenerateContextMenuCode(const ShowroomContext& ctx) {
     const keel::StringRef trigName = (s_cm.triggerModeIdx == 0) ? "RightClick" : "Click";
     return keel::format(
         "const keel::StaticArray<guikit::ContextMenuItem, 6> menuItems = {{{{\n"
-        "    {{.text = \"Edit Properties\", .shortcut = \"Enter\",  .icon = guikit::Icon::Edit()}},\n"
-        "    {{.text = \"Copy Settings\",   .shortcut = \"Ctrl+C\", .icon = guikit::Icon::Copy(), .separatorAfter = true}},\n"
-        "    {{.text = \"Add Bookmark\",    .shortcut = \"Ctrl+B\", .checked = itemBookmarked, .hasCheck = true}},\n"
-        "    {{.text = \"Snap to Grid\",    .shortcut = \"Ctrl+G\", .checked = itemGridSnap,   .hasCheck = true}},\n"
-        "    {{.text = \"Lock Position\",   .shortcut = \"Ctrl+L\", .separatorAfter = true, .checked = itemLocked, .hasCheck = true}},\n"
-        "    {{.text = \"Delete Item\",     .shortcut = \"Del\",    .icon = guikit::Icon::Trash(), .variant = guikit::UiVariant::Danger}}\n"
+        "    {{.text = \"Edit Properties\", .action = guikit::KeyAction::Confirm,               .icon = guikit::Icon::Edit()}},\n"
+        "    {{.text = \"Copy Settings\",   .action = guikit::KeyAction::Copy,                  .icon = guikit::Icon::Copy(), .separatorAfter = true}},\n"
+        "    {{.text = \"Add Bookmark\",    .chord = guikit::KeyChord::Primary(guikit::Key::M), .checked = itemBookmarked, .hasCheck = true}},\n"
+        "    {{.text = \"Snap to Grid\",    .chord = guikit::KeyChord::Primary(guikit::Key::G), .checked = itemGridSnap,   .hasCheck = true}},\n"
+        "    {{.text = \"Lock Position\",   .chord = guikit::KeyChord::Primary(guikit::Key::L), .separatorAfter = true, .checked = itemLocked, .hasCheck = true}},\n"
+        "    {{.text = \"Delete Item\",     .action = guikit::KeyAction::DeleteNextChar,        .icon = guikit::Icon::Trash(), .variant = guikit::UiVariant::Danger}}\n"
         "}}}};\n\n"
         "if (auto zone = guikit::Card(ui, {{\n"
         "    .padding = guikit::Padding::Symmetric(36.0f, 20.0f),\n"

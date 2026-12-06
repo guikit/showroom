@@ -139,8 +139,8 @@ void RenderActivityBarStage(guikit::Context& ui, ShowroomContext& ctx) {
                     s_actBar.gearMenuOpen = !s_actBar.gearMenuOpen;
                 }
                 const auto gearMenu = guikit::ContextMenu(ui, s_actBar.gearMenuOpen, {
-                    {.text = "Preferences...",  .shortcut = "Ctrl+,", .icon = guikit::Icon::Settings()},
-                    {.text = "Color Theme",     .shortcut = "Ctrl+K", .icon = guikit::Icon::Eye(), .separatorAfter = true},
+                    {.text = "Preferences...",  .chord = guikit::KeyChord::Primary(guikit::Key::Comma), .icon = guikit::Icon::Settings()},
+                    {.text = "Color Theme",     .action = guikit::KeyAction::CommandPalette,            .icon = guikit::Icon::Eye(), .separatorAfter = true},
                     {.text = "Check Updates",   .icon = guikit::Icon::Refresh()}
                 }, {
                     .anchorRect = gearBtn.rect,

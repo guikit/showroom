@@ -364,8 +364,8 @@ inline PreviewViewportMetrics ComputePreviewViewportMetrics(
             break;
     }
 
-    // Interactive Ctrl + MouseWheel zoom over the preview viewport
-    if (backdropBounds.w > 0.0f && backdropBounds.Contains(ui.GetMousePos()) && ui.GetKeyModifiers().ctrl) {
+    // Interactive Primary + MouseWheel zoom over the preview viewport
+    if (backdropBounds.w > 0.0f && backdropBounds.Contains(ui.GetMousePos()) && ui.GetKeyModifiers().IsPrimary()) {
         const keel::f32 wheelY = ui.GetMouseWheel().y;
         if (keel::abs(wheelY) > 0.001f) {
             const keel::f32 snappedBase = keel::round(effectiveZoom * 20.0f) / 20.0f;

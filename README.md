@@ -1,6 +1,6 @@
 # guikit/showroom
 
-Interactive 40-screen workbench, Theme Studio, Localization Studio, and live C++20 code generator (`guikit_showroom` / `guikit_showroom_sdl`) for the **GuiKit** C++20 immediate-mode vector GUI ecosystem (Native Desktop & WebAssembly).
+Interactive 41-screen workbench, Theme Studio, Localization Studio, Keymap Studio, and live C++20 code generator (`guikit_showroom` / `guikit_showroom_sdl`) for the **GuiKit** C++20 immediate-mode vector GUI ecosystem (Native Desktop & WebAssembly).
 
 👉 **[Live WebAssembly Showroom: https://guikit.github.io/demo/](https://guikit.github.io/demo/)**
 

@@ -68,10 +68,10 @@ void RenderMenuButtonStage(guikit::Context& ui, ShowroomContext& ctx) {
     menuOpts.minWidth = s_mb.menuMinWidth;
 
     if (auto menu = guikit::MenuButton(ui, opts, menuOpts)) {
-        if (menu.Item("Export PNG", {.shortcut = "Ctrl+E", .icon = guikit::Icon::Save()})) {
+        if (menu.Item("Export PNG", {.chord = guikit::KeyChord::Primary(guikit::Key::E), .icon = guikit::Icon::Save()})) {
             s_mb.lastAction = "Export PNG";
         }
-        if (menu.Item("Export SVG", {.shortcut = "Ctrl+Shift+E", .icon = guikit::Icon::Copy()})) {
+        if (menu.Item("Export SVG", {.chord = guikit::KeyChord::Primary(guikit::Key::E, true), .icon = guikit::Icon::Copy()})) {
             s_mb.lastAction = "Export SVG";
         }
         if (s_mb.showSubmenu) {
@@ -127,8 +127,8 @@ keel::String GenerateMenuButtonCode(const ShowroomContext& ctx) {
         "    .style = guikit::ButtonStyle::{},\n"
         "    .variant = guikit::UiVariant::{}\n"
         "}}, {{.minWidth = {:.1f}f}})) {{\n"
-        "    if (menu.Item(\"Export PNG\", {{.shortcut = \"Ctrl+E\", .icon = guikit::Icon::Save()}})) {{}}\n"
-        "    if (menu.Item(\"Export SVG\", {{.shortcut = \"Ctrl+Shift+E\", .icon = guikit::Icon::Copy()}})) {{}}\n"
+        "    if (menu.Item(\"Export PNG\", {{.chord = guikit::KeyChord::Primary(guikit::Key::E), .icon = guikit::Icon::Save()}})) {{}}\n"
+        "    if (menu.Item(\"Export SVG\", {{.chord = guikit::KeyChord::Primary(guikit::Key::E, true), .icon = guikit::Icon::Copy()}})) {{}}\n"
         "{}"
         "    menu.Separator();\n"
         "    menu.Checkbox(\"Include Grid Overlay\", includeGrid, {{.keepOpen = true}});\n"

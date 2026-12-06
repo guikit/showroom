@@ -197,10 +197,10 @@ void RenderSidebarStage(guikit::Context& ui, ShowroomContext& ctx) {
                             s_state.gearMenuOpen = !s_state.gearMenuOpen;
                         }
                         const auto gearMenu = guikit::ContextMenu(ui, s_state.gearMenuOpen, {
-                            {.text = "Command Palette...", .shortcut = "Ctrl+Shift+P", .icon = guikit::Icon::Search()},
-                            {.text = "Settings",           .shortcut = "Ctrl+,",       .icon = guikit::Icon::Settings(), .separatorAfter = true},
-                            {.text = "Toggle Sidebar",     .shortcut = "Ctrl+B",       .icon = guikit::Icon::ChevronLeft()},
-                            {.text = "Toggle BottomPanel", .shortcut = "Ctrl+J",       .icon = guikit::Icon::ChevronUp()}
+                            {.text = "Command Palette...", .action = guikit::KeyAction::CommandPalette,                .icon = guikit::Icon::Search()},
+                            {.text = "Settings",           .chord = guikit::KeyChord::Primary(guikit::Key::Comma),     .icon = guikit::Icon::Settings(), .separatorAfter = true},
+                            {.text = "Toggle Sidebar",     .chord = guikit::KeyChord::Primary(guikit::Key::Backslash), .icon = guikit::Icon::ChevronLeft()},
+                            {.text = "Toggle BottomPanel", .chord = guikit::KeyChord::Primary(guikit::Key::J),         .icon = guikit::Icon::ChevronUp()}
                         }, {
                             .anchorRect = gearBtn.rect,
                             .minWidth = 220.0f

@@ -41,6 +41,7 @@ set(GUIKIT_SHOWROOM_SOURCES
     # 1. STYLE
     src/style/theme_studio_screen.cpp
     src/style/localization_screen.cpp
+    src/style/keymap_screen.cpp
     # 2. LAYOUT
     src/layout/row_screen.cpp
     src/layout/column_screen.cpp

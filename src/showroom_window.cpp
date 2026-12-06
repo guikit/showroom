@@ -184,6 +184,7 @@ void ShowroomWindow::RenderCatalogSidebar(guikit::Context& ui) {
 
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::StyleThemeStudio),   {.text = ui.TrOr("demo.nav.theme_studio", "Theme Studio"), .icon = guikit::Icon::Eye()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::StyleLocalization),  {.text = ui.TrOr("demo.nav.localization", "Localization"), .icon = guikit::Icon::Info()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::StyleKeymap),        {.text = ui.TrOr("demo.nav.keymap", "Keymap & Shortcuts"), .icon = guikit::Icon::Settings()});
 
             menu.Section(ui.TrOr("demo.section.layout", "LAYOUT"));
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::LayoutRow),          {.text = "Row",          .icon = guikit::Icon::Copy()});
@@ -436,14 +437,20 @@ void ShowroomWindow::RenderPreviewToolbar(guikit::Context& ui) {
         previewTb.Toggle(m_demoCtx.previewBounds, {
             .text = ui.TrOr("guikit.shell.bounds", "Bounds"),
             .icon = m_demoCtx.previewBounds ? guikit::Icon::Eye() : guikit::Icon::EyeOff(),
-            .tooltip = ui.TrOr("guikit.shell.bounds_tooltip", "Show Layout Bounding Boxes (Ctrl+B)"),
+            .tooltip = ui.FormatTooltip(
+                ui.TrOr("guikit.shell.bounds_tooltip", "Show Layout Bounding Boxes"),
+                guikit::KeyAction::ToggleDebugBounds
+            ),
             .variant = guikit::UiVariant::Info
         });
 
         previewTb.Toggle(m_demoCtx.previewInspect, {
             .text = ui.TrOr("guikit.shell.inspect", "Inspect"),
             .icon = guikit::Icon::Search(),
-            .tooltip = ui.TrOr("guikit.shell.inspect_tooltip", "Interactive Widget Inspector (Ctrl+I)"),
+            .tooltip = ui.FormatTooltip(
+                ui.TrOr("guikit.shell.inspect_tooltip", "Interactive Widget Inspector"),
+                guikit::KeyAction::ToggleInspector
+            ),
             .variant = guikit::UiVariant::Warning
         });
 
@@ -546,6 +553,7 @@ void ShowroomWindow::RenderWorkspace(guikit::Context& ui) {
                 const bool isShellScreen = !extActive && (
                     m_selectedCategory == NavCategory::StyleThemeStudio ||
                     m_selectedCategory == NavCategory::StyleLocalization ||
+                    m_selectedCategory == NavCategory::StyleKeymap ||
                     m_selectedCategory == NavCategory::SurfaceMenuBar ||
                     m_selectedCategory == NavCategory::SurfaceToolbar ||
                     m_selectedCategory == NavCategory::SurfaceActivityBar ||
@@ -562,7 +570,9 @@ void ShowroomWindow::RenderWorkspace(guikit::Context& ui) {
                         ? ui.TrOr("ts.window_title", CategoryDisplayTitle(m_selectedCategory))
                         : (m_selectedCategory == NavCategory::StyleLocalization
                             ? ui.TrOr("i18n.window_title", CategoryDisplayTitle(m_selectedCategory))
-                            : CategoryDisplayTitle(m_selectedCategory)));
+                            : (m_selectedCategory == NavCategory::StyleKeymap
+                                ? ui.TrOr("keymap.window_title", CategoryDisplayTitle(m_selectedCategory))
+                                : CategoryDisplayTitle(m_selectedCategory))));
                 RenderPreviewViewport(ui, m_demoCtx, isFullStage, isShellScreen, title, [&]() {
                     if (extActive) {
                         if (auto fn = m_extensions[keel::as<keel::usize>(m_selectedExtension)].renderStage) {
@@ -587,16 +597,17 @@ void ShowroomWindow::RenderBottomStatusBar(guikit::Context& ui) {
 
         sb.Spacer();
 
-        static const keel::StaticArray<guikit::CommandPaletteItem, 26> kGlobalCommands = {{
+        static const keel::StaticArray<guikit::CommandPaletteItem, 27> kGlobalCommands = {{
             {.text = "Go to Theme Studio (Palette × Chrome × Fill)", .category = "Style",    .description = "Presets, ChromeStyle, FillStyle, WCAG & JSON", .icon = guikit::Icon::Eye()},
             {.text = "Go to Localization",                           .category = "Style",    .description = "Locale, CLDR Plurals, UTF-8 JSON & Regional Formats", .icon = guikit::Icon::Info()},
+            {.text = "Go to Keymap & Shortcuts",                     .category = "Style",    .description = "Live KeyAction recorder, conflict check & JSONC diff", .icon = guikit::Icon::Settings()},
             {.text = "Go to Element Form-Field Wrapper",             .category = "Layout",   .description = "5 ElementLayout modes & composite slots",      .icon = guikit::Icon::Settings()},
             {.text = "Go to SplitView Resizable Panes",              .category = "Layout",   .description = "Horizontal & Vertical splitters",              .icon = guikit::Icon::Copy()},
             {.text = "Go to Modal Dialogs",                          .category = "Overlays", .description = "Backdrops, confirmation & form modals",        .icon = guikit::Icon::Copy()},
             {.text = "Go to Popover Floating Card",                  .category = "Overlays", .description = "Anchored non-modal card & placements",         .icon = guikit::Icon::Flash()},
             {.text = "Go to ContextMenu",                            .category = "Overlays", .description = "Right-click & cursor-anchored menus",          .icon = guikit::Icon::Settings()},
             {.text = "Go to Toast Notifications",                    .category = "Overlays", .description = "Stacked notifications, variants & timers",     .icon = guikit::Icon::Info()},
-            {.text = "Go to CommandPalette",                         .category = "Overlays", .description = "Fuzzy search launcher (Ctrl+K)",               .icon = guikit::Icon::Search()},
+            {.text = "Go to CommandPalette",                         .category = "Overlays", .description = "Fuzzy search launcher & global accelerators",  .icon = guikit::Icon::Search()},
             {.text = "Go to Tooltip Hover Hints",                    .category = "Overlays", .description = "Declarative, rich text & cursor-tracking",     .icon = guikit::Icon::Eye()},
             {.text = "Go to MenuButton Dropdown Trigger",            .category = "Actions",  .description = "Autonomous MenuScope & item-array button",     .icon = guikit::Icon::ChevronDown()},
             {.text = "Go to SplitButton Primary + Menu",             .category = "Actions",  .description = "Dual-zone primary action & dropdown chevron",  .icon = guikit::Icon::Play()},
@@ -634,36 +645,37 @@ void ShowroomWindow::RenderBottomStatusBar(guikit::Context& ui) {
             switch (cmdResp.selectedIndex) {
                 case 0:  m_selectedExtension = -1; m_selectedCategory = NavCategory::StyleThemeStudio; break;
                 case 1:  m_selectedExtension = -1; m_selectedCategory = NavCategory::StyleLocalization; break;
-                case 2:  m_selectedExtension = -1; m_selectedCategory = NavCategory::LayoutElement; break;
-                case 3:  m_selectedExtension = -1; m_selectedCategory = NavCategory::LayoutSplitView; break;
-                case 4:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayModal; break;
-                case 5:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayPopover; break;
-                case 6:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayContextMenu; break;
-                case 7:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayToast; break;
-                case 8:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayCommandPalette; break;
-                case 9:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayTooltip; break;
-                case 10: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionMenuButton; break;
-                case 11: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionSplitButton; break;
-                case 12: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionBreadcrumb; break;
-                case 13: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionPagination; break;
-                case 14: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldSelect; break;
-                case 15: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldDatePicker; break;
-                case 16: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldSpinBox; break;
-                case 17: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldTagInput; break;
-                case 18: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldColorPicker; break;
-                case 19: m_selectedExtension = -1; m_selectedCategory = NavCategory::DisplayLevelMeter; break;
-                case 20: m_selectedExtension = -1; m_selectedCategory = NavCategory::ViewTable; break;
-                case 21: m_selectedExtension = -1; m_selectedCategory = NavCategory::ViewConsole; break;
-                case 22:
+                case 2:  m_selectedExtension = -1; m_selectedCategory = NavCategory::StyleKeymap; break;
+                case 3:  m_selectedExtension = -1; m_selectedCategory = NavCategory::LayoutElement; break;
+                case 4:  m_selectedExtension = -1; m_selectedCategory = NavCategory::LayoutSplitView; break;
+                case 5:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayModal; break;
+                case 6:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayPopover; break;
+                case 7:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayContextMenu; break;
+                case 8:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayToast; break;
+                case 9:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayCommandPalette; break;
+                case 10: m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayTooltip; break;
+                case 11: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionMenuButton; break;
+                case 12: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionSplitButton; break;
+                case 13: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionBreadcrumb; break;
+                case 14: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionPagination; break;
+                case 15: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldSelect; break;
+                case 16: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldDatePicker; break;
+                case 17: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldSpinBox; break;
+                case 18: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldTagInput; break;
+                case 19: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldColorPicker; break;
+                case 20: m_selectedExtension = -1; m_selectedCategory = NavCategory::DisplayLevelMeter; break;
+                case 21: m_selectedExtension = -1; m_selectedCategory = NavCategory::ViewTable; break;
+                case 22: m_selectedExtension = -1; m_selectedCategory = NavCategory::ViewConsole; break;
+                case 23:
                     m_demoCtx.TogglePreviewDarkLight();
                     break;
-                case 23:
+                case 24:
                     ApplyShowroomLocale((m_demoCtx.shellLocaleIdx + 1u) % 4u);
                     break;
-                case 24:
+                case 25:
                     m_demoCtx.previewShowCode = !m_demoCtx.previewShowCode;
                     break;
-                case 25:
+                case 26:
                     SetShellFloating(!IsShellFloating());
                     break;
                 default: break;
@@ -679,6 +691,7 @@ void ShowroomWindow::DispatchInspector(guikit::Context& ui, NavCategory cat, Sho
         // 1. STYLE
         &RenderThemeStudioInspector,
         &RenderLocalizationInspector,
+        &RenderKeymapInspector,
         // 2. LAYOUT
         &RenderRowInspector,
         &RenderColumnInspector,
@@ -763,6 +776,7 @@ void ShowroomWindow::DispatchSandboxStage(guikit::Context& ui, NavCategory cat, 
         // 1. STYLE
         &RenderThemeStudioStage,
         &RenderLocalizationStage,
+        &RenderKeymapStage,
         // 2. LAYOUT
         &RenderRowStage,
         &RenderColumnStage,
@@ -847,6 +861,7 @@ keel::String ShowroomWindow::DispatchCodeGenerator(NavCategory cat, const Showro
         // 1. STYLE
         &GenerateThemeStudioCode,
         &GenerateLocalizationCode,
+        &GenerateKeymapCode,
         // 2. LAYOUT
         &GenerateRowCode,
         &GenerateColumnCode,

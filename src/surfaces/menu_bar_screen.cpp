@@ -85,10 +85,10 @@ void RenderMenuBarStage(guikit::Context& ui, ShowroomContext& ctx) {
             .disabled = s_mb.disabled || ctx.elemDisabled
         })) {
             if (auto file = mb.Menu("File", dropOpts)) {
-                if (file.Item("New Workspace", {.shortcut = "Ctrl+N", .icon = guikit::Icon::Plus()})) {
+                if (file.Item("New Workspace", {.action = guikit::KeyAction::New, .icon = guikit::Icon::Plus()})) {
                     RecordAction(ui, "File -> New Workspace", guikit::UiVariant::Primary);
                 }
-                if (file.Item("Open Project...", {.shortcut = "Ctrl+O", .icon = guikit::Icon::Folder()})) {
+                if (file.Item("Open Project...", {.action = guikit::KeyAction::Open, .icon = guikit::Icon::Folder()})) {
                     RecordAction(ui, "File -> Open Project...");
                 }
                 if (auto recent = file.SubMenu("Recent Projects")) {
@@ -102,7 +102,7 @@ void RenderMenuBarStage(guikit::Context& ui, ShowroomContext& ctx) {
                 }
                 file.Separator();
                 if (auto exp = file.SubMenu("Export", {.icon = guikit::Icon::Save()})) {
-                    if (exp.Item("PNG Image", {.shortcut = "Ctrl+E"})) RecordAction(ui, "Export -> PNG Image", guikit::UiVariant::Success);
+                    if (exp.Item("PNG Image", {.chord = guikit::KeyChord::Primary(guikit::Key::E)})) RecordAction(ui, "Export -> PNG Image", guikit::UiVariant::Success);
                     if (exp.Item("SVG Vector"))                        RecordAction(ui, "Export -> SVG Vector", guikit::UiVariant::Success);
                     exp.Separator();
                     if (auto data = exp.SubMenu("Structured Data")) {
@@ -111,23 +111,23 @@ void RenderMenuBarStage(guikit::Context& ui, ShowroomContext& ctx) {
                     }
                 }
                 file.Separator();
-                if (file.Item("Save", {.shortcut = "Ctrl+S", .icon = guikit::Icon::Save()})) {
+                if (file.Item("Save", {.action = guikit::KeyAction::Save, .icon = guikit::Icon::Save()})) {
                     RecordAction(ui, "File -> Save", guikit::UiVariant::Success);
                 }
-                if (file.Item("Close Window", {.shortcut = "Alt+F4", .icon = guikit::Icon::Close(), .variant = guikit::UiVariant::Danger})) {
+                if (file.Item("Close Window", {.chord = guikit::KeyChord(guikit::Key::F4, false, false, true), .icon = guikit::Icon::Close(), .variant = guikit::UiVariant::Danger})) {
                     RecordAction(ui, "File -> Close Window", guikit::UiVariant::Danger);
                 }
             }
 
             if (auto edit = mb.Menu("Edit", dropOpts)) {
-                if (edit.Item("Undo", {.shortcut = "Ctrl+Z", .icon = guikit::Icon::ArrowLeft()}))  RecordAction(ui, "Edit -> Undo");
-                if (edit.Item("Redo", {.shortcut = "Ctrl+Y", .icon = guikit::Icon::ArrowRight(), .disabled = true})) {}
+                if (edit.Item("Undo", {.action = guikit::KeyAction::Undo, .icon = guikit::Icon::ArrowLeft()}))  RecordAction(ui, "Edit -> Undo");
+                if (edit.Item("Redo", {.action = guikit::KeyAction::Redo, .icon = guikit::Icon::ArrowRight(), .disabled = true})) {}
                 edit.Separator();
-                if (edit.Item("Cut",   {.shortcut = "Ctrl+X"}))                                     RecordAction(ui, "Edit -> Cut");
-                if (edit.Item("Copy",  {.shortcut = "Ctrl+C", .icon = guikit::Icon::Copy()}))       RecordAction(ui, "Edit -> Copy");
-                if (edit.Item("Paste", {.shortcut = "Ctrl+V"}))                                     RecordAction(ui, "Edit -> Paste");
+                if (edit.Item("Cut",   {.action = guikit::KeyAction::Cut}))                                      RecordAction(ui, "Edit -> Cut");
+                if (edit.Item("Copy",  {.action = guikit::KeyAction::Copy, .icon = guikit::Icon::Copy()}))       RecordAction(ui, "Edit -> Copy");
+                if (edit.Item("Paste", {.action = guikit::KeyAction::Paste}))                                    RecordAction(ui, "Edit -> Paste");
                 edit.Separator();
-                if (edit.Item("Find & Replace...", {.shortcut = "Ctrl+H", .icon = guikit::Icon::Replace()})) {
+                if (edit.Item("Find & Replace...", {.action = guikit::KeyAction::Replace, .icon = guikit::Icon::Replace()})) {
                     RecordAction(ui, "Edit -> Find & Replace");
                 }
             }
@@ -237,7 +237,7 @@ keel::String GenerateMenuBarCode(const ShowroomContext& ctx) {
         "guikit::ContextMenuOptions dropOpts{{.maxHeight = {:.0f}.0f}};\n"
         "if (auto mb = guikit::MenuBar(ui, {{.style = guikit::MenuBarStyle::{}{}}})) {{\n"
         "    if (auto file = mb.Menu(\"File\", dropOpts)) {{\n"
-        "        if (file.Item(\"New\", {{.shortcut = \"Ctrl+N\", .icon = guikit::Icon::Plus()}})) {{}}\n"
+        "        if (file.Item(\"New\", {{.action = guikit::KeyAction::New, .icon = guikit::Icon::Plus()}})) {{}}\n"
         "        if (auto exp = file.SubMenu(\"Export\", {{.icon = guikit::Icon::Save()}})) {{\n"
         "            if (exp.Item(\"PNG Image\")) {{}}\n"
         "            if (exp.Item(\"SVG Vector\")) {{}}\n"

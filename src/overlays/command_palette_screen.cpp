@@ -53,7 +53,7 @@ void RenderCommandPaletteInspector(guikit::Context& ui, ShowroomContext& ctx) {
 }
 
 void RenderCommandPaletteStage(guikit::Context& ui, ShowroomContext& ctx) {
-    if (ui.ConsumeShortcut(guikit::Key::K, true)) {
+    if (ui.ConsumeAction(guikit::KeyAction::CommandPalette)) {
         s_cp.open = !s_cp.open;
     }
 
@@ -63,7 +63,7 @@ void RenderCommandPaletteStage(guikit::Context& ui, ShowroomContext& ctx) {
         .justify = guikit::Justify::Center
     })) {
         if (guikit::Button(ui, {
-            .text = "Open Command Palette (Ctrl+K)...",
+            .text = ui.Format("{}...", ui.FormatTooltip("Open Command Palette", guikit::KeyAction::CommandPalette)),
             .icon = guikit::Icon::Search(),
             .variant = guikit::UiVariant::Primary
         }).clicked) {
@@ -76,12 +76,12 @@ void RenderCommandPaletteStage(guikit::Context& ui, ShowroomContext& ctx) {
     }
 
     static const keel::StaticArray<guikit::CommandPaletteItem, 6> kPaletteCommands = {{
-        {.text = "Open Workspace Settings", .category = "Dialog",    .description = "Configure workspace preferences",        .shortcut = "Ctrl+E", .icon = guikit::Icon::Settings()},
-        {.text = "Show Info Notification",  .category = "Toast",     .description = "Display an informational toast",         .shortcut = "Alt+I",  .icon = guikit::Icon::Flash()},
-        {.text = "Toggle Bookmark",         .category = "Workspace", .description = "Pin or unpin the current item",          .shortcut = "Ctrl+B", .icon = guikit::Icon::Check()},
-        {.text = "Copy Configuration",      .category = "Clipboard", .description = "Copy JSON settings to clipboard",        .shortcut = "Ctrl+C", .icon = guikit::Icon::Copy()},
-        {.text = "Reset Layout",            .category = "View",      .description = "Restore default panel arrangement",      .shortcut = "Alt+R",  .icon = guikit::Icon::Refresh()},
-        {.text = "Delete Selected Item...", .category = "Danger",    .description = "Permanently remove the active item",     .shortcut = "Del",    .icon = guikit::Icon::Trash()}
+        {.text = "Open Workspace Settings", .category = "Dialog",    .description = "Configure workspace preferences",        .chord = guikit::KeyChord::Primary(guikit::Key::E), .icon = guikit::Icon::Settings()},
+        {.text = "Show Info Notification",  .category = "Toast",     .description = "Display an informational toast",         .chord = guikit::KeyChord(guikit::Key::I, false, false, true), .icon = guikit::Icon::Flash()},
+        {.text = "Toggle Bookmark",         .category = "Workspace", .description = "Pin or unpin the current item",          .chord = guikit::KeyChord::Primary(guikit::Key::M), .icon = guikit::Icon::Check()},
+        {.text = "Copy Configuration",      .category = "Clipboard", .description = "Copy JSON settings to clipboard",        .action = guikit::KeyAction::Copy,                  .icon = guikit::Icon::Copy()},
+        {.text = "Reset Layout",            .category = "View",      .description = "Restore default panel arrangement",      .chord = guikit::KeyChord(guikit::Key::R, false, false, true), .icon = guikit::Icon::Refresh()},
+        {.text = "Delete Selected Item...", .category = "Danger",    .description = "Permanently remove the active item",     .action = guikit::KeyAction::DeleteNextChar,        .icon = guikit::Icon::Trash()}
     }};
 
     auto cpRes = guikit::CommandPalette(ui, s_cp.open, kPaletteCommands, {
@@ -108,8 +108,8 @@ keel::String GenerateCommandPaletteCode(const ShowroomContext& ctx) {
         ? keel::String::from("    .width = keel::kNullOpt,\n")
         : keel::format("    .width = {:.1f}f,\n", s_cp.width);
     return keel::format(
-        "if (ui.ConsumeShortcut(guikit::Key::K, true) ||\n"
-        "    guikit::Button(ui, {{.text = \"Open Command Palette (Ctrl+K)...\", .icon = guikit::Icon::Search()}}).clicked) {{\n"
+        "if (ui.ConsumeAction(guikit::KeyAction::CommandPalette) ||\n"
+        "    guikit::Button(ui, {{.text = ui.FormatTooltip(\"Open Command Palette\", guikit::KeyAction::CommandPalette), .icon = guikit::Icon::Search()}}).clicked) {{\n"
         "    commandPaletteOpen = !commandPaletteOpen;\n"
         "}}\n\n"
         "auto cpRes = guikit::CommandPalette(ui, commandPaletteOpen, kPaletteCommands, {{\n"

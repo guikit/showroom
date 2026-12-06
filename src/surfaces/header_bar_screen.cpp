@@ -111,15 +111,15 @@ void RenderHeaderBarStage(guikit::Context& ui, ShowroomContext& /*ctx*/) {
                 if (s_hb.showMenuBar) {
                     if (auto mb = guikit::MenuBar(ui, {.style = guikit::MenuBarStyle::Compact, .size = guikit::UiSize::Sm})) {
                         if (auto m = mb.Menu("File")) {
-                            if (m.Item("New File", {.shortcut = "Ctrl+N"}).clicked) {
+                            if (m.Item("New File", {.action = guikit::KeyAction::New}).clicked) {
                                 s_hb.lastHeaderAction = keel::String::from("MenuBar: File -> New File");
                             }
-                            if (m.Item("Open...", {.shortcut = "Ctrl+O"}).clicked) {
+                            if (m.Item("Open...", {.action = guikit::KeyAction::Open}).clicked) {
                                 s_hb.lastHeaderAction = keel::String::from("MenuBar: File -> Open...");
                             }
                         }
                         if (auto m = mb.Menu("View")) {
-                            if (m.Item("Toggle Fullscreen", {.shortcut = "F11"}).clicked) {
+                            if (m.Item("Toggle Fullscreen", {.chord = guikit::KeyChord(guikit::Key::F11)}).clicked) {
                                 s_hb.simMaximized = !s_hb.simMaximized;
                                 s_hb.lastHeaderAction = keel::String::from("MenuBar: View -> Toggle Fullscreen");
                             }
@@ -213,8 +213,8 @@ keel::String GenerateHeaderBarCode(const ShowroomContext& /*ctx*/) {
         "})) {\n"
         "    if (auto mb = guikit::MenuBar(ui, {.style = guikit::MenuBarStyle::Compact, .size = guikit::UiSize::Sm})) {\n"
         "        if (auto m = mb.Menu(\"File\")) {\n"
-        "            if (m.Item(\"New File\", {.shortcut = \"Ctrl+N\"}).clicked) { /* ... */ }\n"
-        "            if (m.Item(\"Open...\",  {.shortcut = \"Ctrl+O\"}).clicked) { /* ... */ }\n"
+        "            if (m.Item(\"New File\", {.action = guikit::KeyAction::New}).clicked) { /* ... */ }\n"
+        "            if (m.Item(\"Open...\",  {.action = guikit::KeyAction::Open}).clicked) { /* ... */ }\n"
         "        }\n"
         "    }\n"
         "    hb.Spacer();\n"

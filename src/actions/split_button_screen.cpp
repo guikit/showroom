@@ -64,10 +64,10 @@ void RenderSplitButtonStage(guikit::Context& ui, ShowroomContext& ctx) {
 
     bool primaryClicked = false;
     if (auto menu = guikit::SplitButton(ui, primaryClicked, opts, menuOpts)) {
-        if (menu.Item("Build Debug", {.shortcut = "F7", .icon = guikit::Icon::Play()})) {
+        if (menu.Item("Build Debug", {.chord = guikit::KeyChord(guikit::Key::F7), .icon = guikit::Icon::Play()})) {
             s_sb.lastAction = "Build Debug";
         }
-        if (menu.Item("Build Release", {.shortcut = "Ctrl+F7", .icon = guikit::Icon::Flash()})) {
+        if (menu.Item("Build Release", {.chord = guikit::KeyChord::Primary(guikit::Key::F7), .icon = guikit::Icon::Flash()})) {
             s_sb.lastAction = "Build Release";
         }
         menu.Separator();
@@ -109,8 +109,8 @@ keel::String GenerateSplitButtonCode(const ShowroomContext& ctx) {
         "    .style = guikit::ButtonStyle::{},\n"
         "    .variant = guikit::UiVariant::{}\n"
         "}}, {{.minWidth = {:.1f}f}})) {{\n"
-        "    if (menu.Item(\"Build Debug\", {{.shortcut = \"F7\", .icon = guikit::Icon::Play()}})) {{}}\n"
-        "    if (menu.Item(\"Build Release\", {{.shortcut = \"Ctrl+F7\", .icon = guikit::Icon::Flash()}})) {{}}\n"
+        "    if (menu.Item(\"Build Debug\", {{.chord = guikit::KeyChord(guikit::Key::F7), .icon = guikit::Icon::Play()}})) {{}}\n"
+        "    if (menu.Item(\"Build Release\", {{.chord = guikit::KeyChord::Primary(guikit::Key::F7), .icon = guikit::Icon::Flash()}})) {{}}\n"
         "    menu.Separator();\n"
         "    menu.Checkbox(\"Clean Before Build\", cleanFirst, {{.keepOpen = true}});\n"
         "}}\n"

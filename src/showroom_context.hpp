@@ -7,9 +7,10 @@
 namespace guikit::showroom {
 
 enum class NavCategory : keel::u8 {
-    // 1. STYLE (Design System & Localization)
+    // 1. STYLE (Design System, Localization & Keymap)
     StyleThemeStudio = 0,
     StyleLocalization,
+    StyleKeymap,
 
     // 2. LAYOUT (Geometry & Slot Framing)
     LayoutRow,
@@ -186,6 +187,7 @@ constexpr bool IsSandboxCategory(NavCategory cat) noexcept {
 constexpr bool IsFullStageCategory(NavCategory cat) noexcept {
     return cat == NavCategory::StyleThemeStudio ||
            cat == NavCategory::StyleLocalization ||
+           cat == NavCategory::StyleKeymap ||
            cat == NavCategory::LayoutRow ||
            cat == NavCategory::LayoutColumn ||
            cat == NavCategory::LayoutWrap ||
@@ -255,6 +257,7 @@ constexpr keel::StringRef CategoryDisplayTitle(NavCategory cat) noexcept {
         // 1. STYLE
         case NavCategory::StyleThemeStudio:   return "Theme Studio — Palette × Chrome × Fill & Tokens";
         case NavCategory::StyleLocalization:  return "Localization — Locale, Catalogs, CLDR Plurals & Regional Formats";
+        case NavCategory::StyleKeymap:        return "Keymap & Shortcuts — Semantic KeyAction, Recorder & JSONC Diff";
         // 2. LAYOUT
         case NavCategory::LayoutRow:          return "Row — Horizontal Flex Layout & Elastic Spacer";
         case NavCategory::LayoutColumn:       return "Column — Vertical Flex Layout & Elastic Spacer";
@@ -1385,6 +1388,10 @@ const guikit::I18nCatalog& GetShowroomShellCatalog(guikit::BuiltinLocale locale)
 void RenderLocalizationInspector(guikit::Context& ui, ShowroomContext& ctx);
 void RenderLocalizationStage(guikit::Context& ui, ShowroomContext& ctx);
 keel::String GenerateLocalizationCode(const ShowroomContext& ctx);
+
+void RenderKeymapInspector(guikit::Context& ui, ShowroomContext& ctx);
+void RenderKeymapStage(guikit::Context& ui, ShowroomContext& ctx);
+keel::String GenerateKeymapCode(const ShowroomContext& ctx);
 
 void RenderButtonInspector(guikit::Context& ui, ShowroomContext& ctx);
 void RenderButtonStage(guikit::Context& ui, ShowroomContext& ctx);

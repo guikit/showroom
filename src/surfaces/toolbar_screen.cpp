@@ -175,9 +175,9 @@ void RenderToolbarStage(guikit::Context& ui, ShowroomContext& ctx) {
                 .badge = s_tb.showBadges ? "3" : "",
                 .tooltip = "Export Snapshot"
             }, {
-                {.text = "Export Vector SVG...",   .shortcut = "Ctrl+E",       .icon = guikit::Icon::Folder()},
-                {.text = "Export JSON Data...",    .shortcut = "Ctrl+Shift+E", .icon = guikit::Icon::Copy(), .separatorAfter = true},
-                {.text = "Copy Clipboard Summary", .shortcut = "Ctrl+C",       .icon = guikit::Icon::Check()}
+                {.text = "Export Vector SVG...",   .chord = guikit::KeyChord::Primary(guikit::Key::E),       .icon = guikit::Icon::Folder()},
+                {.text = "Export JSON Data...",    .chord = guikit::KeyChord::Primary(guikit::Key::E, true), .icon = guikit::Icon::Copy(), .separatorAfter = true},
+                {.text = "Copy Clipboard Summary", .action = guikit::KeyAction::Copy,                        .icon = guikit::Icon::Check()}
             });
 
             if (isFloating) {
@@ -354,8 +354,8 @@ keel::String GenerateToolbarCode(const ShowroomContext& ctx) {
         "{}    }});\n"
         "{}    tb.Separator();\n"
         "{}    auto menu = tb.Dropdown({{.text = \"Export\"{}}}, {{\n"
-        "{}        {{.text = \"Export Vector SVG...\", .shortcut = \"Ctrl+E\", .icon = guikit::Icon::Folder()}},\n"
-        "{}        {{.text = \"Copy Summary\",         .shortcut = \"Ctrl+C\", .icon = guikit::Icon::Check()}}\n"
+        "{}        {{.text = \"Export Vector SVG...\", .chord = guikit::KeyChord::Primary(guikit::Key::E), .icon = guikit::Icon::Folder()}},\n"
+        "{}        {{.text = \"Copy Summary\",         .action = guikit::KeyAction::Copy,                  .icon = guikit::Icon::Check()}}\n"
         "{}    }});\n"
         "{}    {}\n"
         "{}    if (tb.Action({{.text = \"Reset\", .icon = guikit::Icon::Refresh(), .square = {}}}).clicked) {{ /* ... */ }}\n"
