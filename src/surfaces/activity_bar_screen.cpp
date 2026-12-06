@@ -97,7 +97,7 @@ void RenderActivityBarStage(guikit::Context& ui, ShowroomContext& ctx) {
                 .style = s_actBar.style,
                 .buttonStyle = s_actBar.buttonStyle,
                 .color = ctx.ResolveControlColor(),
-                .linkedSidebarMode = s_actBar.linkSidebar ? guikit::ValueSink<guikit::SidebarMode>(s_actBar.linkedMode) : guikit::ValueSink<guikit::SidebarMode>{},
+                .linkedSidebarMode = s_actBar.linkSidebar ? keel::ValueSink<guikit::SidebarMode>(s_actBar.linkedMode) : keel::ValueSink<guikit::SidebarMode>{},
                 .size = s_actBar.size
             };
 

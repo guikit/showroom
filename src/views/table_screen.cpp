@@ -313,7 +313,7 @@ void RenderTableStage(guikit::Context& ui, ShowroomContext& ctx) {
             .totalRows = filteredIndices.size(),
             .selectedRow = g_tableDemo.selectedRow,
             .multiSelect = g_tableDemo.multiSelect,
-            .selectedRows = g_tableDemo.multiSelect ? IndexListSink(g_tableDemo.selectedRows) : IndexListSink{},
+            .selectedRows = g_tableDemo.multiSelect ? keel::IndexListSink(g_tableDemo.selectedRows) : keel::IndexListSink{},
             .sortColumn = g_tableDemo.sortCol,
             .sortDirection = g_tableDemo.sortDir,
             .stickyHeader = g_tableDemo.stickyHeader,

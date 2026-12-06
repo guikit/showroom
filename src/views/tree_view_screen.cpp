@@ -170,8 +170,8 @@ void RenderTreeViewStage(guikit::Context& ui, ShowroomContext& ctx) {
         .selectedId = s_tree.selectedId,
         .size = ctx.controlsSize
     })) {
-        auto optChk = [](bool& v) noexcept -> guikit::ValueSink<bool> {
-            return s_tree.showCheckboxes ? guikit::ValueSink<bool>(v) : guikit::ValueSink<bool>{};
+        auto optChk = [](bool& v) noexcept -> keel::ValueSink<bool> {
+            return s_tree.showCheckboxes ? keel::ValueSink<bool>(v) : keel::ValueSink<bool>{};
         };
 
         // 1. Root Branch: Scene Hierarchy
