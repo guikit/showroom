@@ -88,6 +88,44 @@ void ShowroomWindow::OnRender(guikit::Context& ui) {
     m_demoCtx.shellLightMode = IsShellLightMode();
     m_demoCtx.shellFloating = IsShellFloating();
 
+    const keel::f32 viewportW = ui.GetLogicalViewport().x;
+    if (viewportW > 1.0f) {
+        const bool narrowViewport = (viewportW < 760.0f);
+        if (!m_responsiveInitDone) {
+            m_responsiveInitDone = true;
+            m_wasNarrowViewport = narrowViewport;
+            if (narrowViewport) {
+                m_navSidebarMode = guikit::SidebarMode::Collapsed;
+                m_inspectorSidebarMode = guikit::SidebarMode::Collapsed;
+            }
+            m_prevNavMode = m_navSidebarMode;
+            m_prevInspectorMode = m_inspectorSidebarMode;
+        } else if (narrowViewport && !m_wasNarrowViewport) {
+            m_navSidebarMode = guikit::SidebarMode::Collapsed;
+            m_inspectorSidebarMode = guikit::SidebarMode::Collapsed;
+            m_wasNarrowViewport = true;
+            ui.InvalidateAll();
+        } else if (!narrowViewport && m_wasNarrowViewport) {
+            m_wasNarrowViewport = false;
+            ui.InvalidateAll();
+        }
+
+        // On narrow mobile viewports (< 760dp), keep at most one sidebar expanded at a time
+        if (narrowViewport) {
+            const bool navJustOpened =
+                (m_navSidebarMode != guikit::SidebarMode::Collapsed) &&
+                (m_prevNavMode == guikit::SidebarMode::Collapsed);
+            const bool inspectorJustOpened =
+                (m_inspectorSidebarMode != guikit::SidebarMode::Collapsed) &&
+                (m_prevInspectorMode == guikit::SidebarMode::Collapsed);
+            if (navJustOpened && m_inspectorSidebarMode != guikit::SidebarMode::Collapsed) {
+                m_inspectorSidebarMode = guikit::SidebarMode::Collapsed;
+            } else if (inspectorJustOpened && m_navSidebarMode != guikit::SidebarMode::Collapsed) {
+                m_navSidebarMode = guikit::SidebarMode::Collapsed;
+            }
+        }
+    }
+
     if (IsCustomTitleBar()) {
         if (auto hb = guikit::HeaderBar(ui, {
             .title = GetTitle(),
@@ -119,6 +157,8 @@ void ShowroomWindow::OnRender(guikit::Context& ui) {
     if (!m_demoCtx.previewShowCode && m_cachedCodeSnippet.capacity() > 0) {
         m_cachedCodeSnippet = {};
     }
+    m_prevNavMode = m_navSidebarMode;
+    m_prevInspectorMode = m_inspectorSidebarMode;
 }
 
 void ShowroomWindow::RenderTopToolbar(guikit::Context& ui) {
@@ -282,6 +322,9 @@ void ShowroomWindow::RenderCatalogSidebar(guikit::Context& ui) {
             }
         }
         if (m_selectedCategory != prevCat || m_selectedExtension != prevExt) {
+            if (ui.GetLogicalViewport().x < 760.0f && m_navSidebarMode == guikit::SidebarMode::Expanded) {
+                m_navSidebarMode = guikit::SidebarMode::Collapsed;
+            }
             ui.InvalidateAll();
         }
     }

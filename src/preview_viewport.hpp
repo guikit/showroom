@@ -3,6 +3,7 @@
 #include "showroom_context.hpp"
 #include "guikit/backend/i_canvas.hpp"
 #include "guikit/display/canvas_widget.hpp"
+#include "guikit/input/viewport_input.hpp"
 #include "guikit/style/style_painter.hpp"
 #include "guikit/surfaces/header_bar.hpp"
 #include "keel/keel.h"
@@ -12,16 +13,18 @@ namespace guikit::showroom {
 
 namespace detail {
 
-inline void RenderDotGridBackdrop(guikit::ICanvas& canvas, const guikit::Rect& r, const guikit::UiTheme& theme) noexcept {
+inline void RenderDotGridBackdrop(
+    guikit::ICanvas& canvas,
+    const guikit::Rect& r,
+    const guikit::UiTheme& theme,
+    guikit::Rect opaqueOcclusion = {}
+) noexcept {
     if (r.w <= 1.0f || r.h <= 1.0f) return;
 
     const bool isLight = (theme.mode == guikit::ThemeMode::Light);
-    const guikit::Color bg = isLight
-        ? guikit::Color(222, 229, 238, 255) // Cool recessed studio slate in Light mode
-        : guikit::Color(8, 12, 20, 255);    // Deep recessed obsidian canvas in Dark mode
-    canvas.DrawRect(r, bg);
 
-    // Subtle studio dot-grid pattern
+    // Subtle studio dot-grid pattern (`backdropBox` already fills `r` with the exact backdrop color;
+    // skip dots hidden underneath an opaque preview window/device/artboard interior).
     constexpr keel::f32 scale = 1.0f;
     const keel::f32 step = keel::round(18.0f * scale);
     const keel::f32 dotSize = keel::max(1.5f, keel::round(1.5f * scale));
@@ -29,12 +32,22 @@ inline void RenderDotGridBackdrop(guikit::ICanvas& canvas, const guikit::Rect& r
         ? guikit::Color(100, 116, 139, 46)
         : guikit::Color(148, 163, 184, 30);
 
+    const bool hasOcc = (opaqueOcclusion.w > 4.0f && opaqueOcclusion.h > 4.0f);
+    const keel::f32 occX0 = opaqueOcclusion.x;
+    const keel::f32 occY0 = opaqueOcclusion.y;
+    const keel::f32 occX1 = opaqueOcclusion.Right();
+    const keel::f32 occY1 = opaqueOcclusion.Bottom();
+
     const keel::f32 startX = keel::floor(r.x + step * 0.5f);
     const keel::f32 startY = keel::floor(r.y + step * 0.5f);
     const keel::f32 endX = r.Right() - 2.0f;
     const keel::f32 endY = r.Bottom() - 2.0f;
     for (keel::f32 y = startY; y < endY; y += step) {
+        const bool yInsideOcc = hasOcc && (y >= occY0) && ((y + dotSize) <= occY1);
         for (keel::f32 x = startX; x < endX; x += step) {
+            if (yInsideOcc && x >= occX0 && (x + dotSize) <= occX1) {
+                continue;
+            }
             canvas.DrawRect(guikit::Rect(x, y, dotSize, dotSize), dotColor);
         }
     }
@@ -362,20 +375,6 @@ inline PreviewViewportMetrics ComputePreviewViewportMetrics(
         case PreviewZoomMode::Custom:
             effectiveZoom = keel::clamp(demoCtx.previewCustomZoom, 0.35f, 2.50f);
             break;
-    }
-
-    // Interactive Primary + MouseWheel zoom over the preview viewport
-    if (backdropBounds.w > 0.0f && backdropBounds.Contains(ui.GetMousePos()) && ui.GetKeyModifiers().IsPrimary()) {
-        const keel::f32 wheelY = ui.GetMouseWheel().y;
-        if (keel::abs(wheelY) > 0.001f) {
-            const keel::f32 snappedBase = keel::round(effectiveZoom * 20.0f) / 20.0f;
-            const keel::f32 step = (wheelY > 0.0f ? 0.05f : -0.05f) * keel::max(1.0f, keel::round(keel::abs(wheelY)));
-            effectiveZoom = keel::clamp(snappedBase + step, 0.35f, 2.50f);
-            demoCtx.previewCustomZoom = effectiveZoom;
-            demoCtx.previewZoomModeIdx = keel::as<keel::usize>(PreviewZoomMode::Custom);
-            ui.ConsumeMouseWheel();
-            ui.InvalidateAll();
-        }
     }
 
     demoCtx.previewEffectiveZoom = effectiveZoom;
@@ -856,9 +855,35 @@ inline void RenderPreviewViewport(
             ui, demoCtx, backdropBox, formFactor, useCenteredScrollCanvas
         );
 
-        guikit::CanvasUnderlay(ui, [](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
-            detail::RenderDotGridBackdrop(c, r, th);
-        }, m.backdropHash);
+        guikit::Rect opaqueOcc{};
+        const guikit::Rect bdBounds = backdropBox.GetBounds();
+        const bool isGlassStage = (demoCtx.previewTheme.chrome.frame == guikit::FrameTreatment::Glass);
+        if (bdBounds.w > 40.0f && bdBounds.h > 40.0f && (m.isDeviceMode || !isGlassStage)) {
+            const keel::f32 stagePad = 18.0f * ui.GetZone()->density;
+            const guikit::Rect innerStage(
+                bdBounds.x + stagePad,
+                bdBounds.y + stagePad,
+                keel::max(0.0f, bdBounds.w - stagePad * 2.0f),
+                keel::max(0.0f, bdBounds.h - stagePad * 2.0f)
+            );
+            const keel::f32 occW = useCenteredScrollCanvas ? (m.targetW * m.relScale) : innerStage.w;
+            const keel::f32 occH = useCenteredScrollCanvas ? (m.targetH * m.relScale) : innerStage.h;
+            const keel::f32 occX = useCenteredScrollCanvas ? (innerStage.x + keel::max(0.0f, (innerStage.w - occW) * 0.5f)) : innerStage.x;
+            const keel::f32 occY = useCenteredScrollCanvas ? (innerStage.y + keel::max(0.0f, (innerStage.h - occH) * 0.5f)) : innerStage.y;
+            const keel::f32 cornerIn = m.isDeviceMode
+                ? ((m.isPhone ? 38.0f : 24.0f) * m.relScale + 2.0f)
+                : (demoCtx.previewTheme.GetWindowCornerRadius() * m.relScale + 2.0f);
+            opaqueOcc = guikit::Rect(
+                occX + cornerIn,
+                occY + cornerIn,
+                keel::max(0.0f, occW - cornerIn * 2.0f),
+                keel::max(0.0f, occH - cornerIn * 2.0f)
+            );
+        }
+
+        guikit::CanvasUnderlay(ui, [opaqueOcc](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
+            detail::RenderDotGridBackdrop(c, r, th, opaqueOcc);
+        }, keel::hash_args(m.backdropHash, keel::round_i32(opaqueOcc.x), keel::round_i32(opaqueOcc.y), keel::round_i32(opaqueOcc.w), keel::round_i32(opaqueOcc.h)));
         const keel::StringRef hudText = m.hudText;
         const guikit::Vec2 scrollContent = m.scrollContent;
         guikit::CanvasOverlay(ui, [hudText, scrollContent](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
@@ -904,6 +929,25 @@ inline void RenderPreviewViewport(
             detail::RenderPreviewFullShell(
                 ui, demoCtx, previewZone, inspectOpts, clientPad, invokeStageInsideClient
             );
+        }
+
+        // Post-order stage zoom (2-finger pinch & Ctrl+Wheel) — runs after client content so inner
+        // zoomable widgets (Markdown, CodeEditor, MapView, BpmnEditor, SignalView, ImageView) consume first.
+        if (bdBounds.w > 1.0f && bdBounds.h > 1.0f) {
+            const guikit::ZoomInputResult zr = guikit::InteractZoom(ui, backdropBox.GetId(), bdBounds, m.effectiveZoom, {
+                .minZoom = 0.35f,
+                .maxZoom = 2.50f,
+                .defaultZoom = 1.0f,
+                .step = 0.05f,
+                .mode = guikit::ZoomStepMode::LinearSnap,
+                .enableKeyActions = false,
+                .hovered = bdBounds.Contains(ui.GetMousePos()) && !ui.IsMouseOccluded(backdropBox.GetId(), ui.GetMousePos())
+            });
+            if (zr.zoomChanged) {
+                demoCtx.previewCustomZoom = zr.zoom;
+                demoCtx.previewZoomModeIdx = keel::as<keel::usize>(PreviewZoomMode::Custom);
+                ui.InvalidateAll();
+            }
         }
     }
 }

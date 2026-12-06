@@ -123,12 +123,14 @@ if (WIN32)
     )
 endif()
 
-# 1. Primary Native Target: guikit_showroom (Win32 / X11 / Wayland / WebGL2 — zero SDL3, zero ThorVG)
+# 1. Primary Native Target: guikit_showroom (Win32 / X11 / Wayland / Android NDK / WebGL2 — zero SDL3, zero ThorVG)
 if (TARGET guikit::native)
-    add_executable(guikit_showroom ${GUIKIT_SHOWROOM_SOURCES})
-    set_target_properties(guikit_showroom PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
-    )
+    guikit_add_app(guikit_showroom ${GUIKIT_SHOWROOM_SOURCES})
+    if (NOT ANDROID)
+        set_target_properties(guikit_showroom PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+        )
+    endif()
     target_include_directories(guikit_showroom PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
     )
@@ -173,10 +175,12 @@ endif()
 
 # 2. Optional SDL3 + ThorVG Target: guikit_showroom_sdl
 if (TARGET guikit::backend_sdl3)
-    add_executable(guikit_showroom_sdl ${GUIKIT_SHOWROOM_SOURCES})
-    set_target_properties(guikit_showroom_sdl PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
-    )
+    guikit_add_app(guikit_showroom_sdl ${GUIKIT_SHOWROOM_SOURCES})
+    if (NOT ANDROID)
+        set_target_properties(guikit_showroom_sdl PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+        )
+    endif()
     target_include_directories(guikit_showroom_sdl PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
     )

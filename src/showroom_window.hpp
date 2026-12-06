@@ -49,6 +49,10 @@ private:
     guikit::ShellControls m_shellControls;
     guikit::SidebarMode m_navSidebarMode = guikit::SidebarMode::Expanded;
     guikit::SidebarMode m_inspectorSidebarMode = guikit::SidebarMode::Expanded;
+    bool m_responsiveInitDone = false;
+    bool m_wasNarrowViewport = false;
+    guikit::SidebarMode m_prevNavMode = guikit::SidebarMode::Expanded;
+    guikit::SidebarMode m_prevInspectorMode = guikit::SidebarMode::Expanded;
     NavCategory m_selectedCategory = NavCategory::StyleThemeStudio;
     keel::i32 m_selectedExtension = -1;
     NavCategory m_prevRenderedCategory = NavCategory::StyleThemeStudio;
