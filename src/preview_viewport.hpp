@@ -582,8 +582,9 @@ inline void RenderPreviewWindowShell(
     // Theme-authentic Desktop OS Window Frame (real HeaderBar + theme WindowCornerStyle + Interactive Edge/Corner Resize)
     const guikit::UiTheme& pt = demoCtx.previewTheme;
     const guikit::HeaderBarChromeMetrics hdrMetrics = pt.Painter().GetHeaderBarMetrics(pt, true);
-    const keel::f32 frameInset = pt.Painter().GetChromeMetrics(pt).frameBevelInset;
     const keel::f32 winRadius = pt.GetWindowCornerRadius();
+    const keel::f32 borderW = keel::max(1.0f, pt.shell.panelBorderWidth);
+    const keel::f32 frameInset = pt.Painter().GetSurfaceFrameInset(pt, guikit::SurfaceRole::Raised, borderW, winRadius > 0.01f);
 
     // The slot is the area the window occupies, in studio units: edge / corner resizing is hit-tested here,
     // so the drag stays stable while the centered window moves. Kept unclipped so SurfaceRole::Raised drop
@@ -613,12 +614,9 @@ inline void RenderPreviewWindowShell(
             : pt.palette.border;
 
         if (auto previewZoneScope = ui.Zone(previewZone)) {
-            const keel::f32 borderW = resizeActiveOrHovered
-                ? 2.0f
-                : keel::max(1.0f, pt.shell.panelBorderWidth);
             if (auto windowFrame = guikit::Box(ui, {
                 .gap = 0.0f,
-                .padding = guikit::Padding::All(frameInset),
+                .padding = guikit::Padding::All(0.0f),
                 .width = guikit::SizeMode::Stretch,
                 .height = guikit::SizeMode::Stretch,
                 .background = {pt.palette.surface},

@@ -69,13 +69,12 @@ void RenderHeaderBarStage(guikit::Context& ui, ShowroomContext& /*ctx*/) {
         });
 
         const auto& activeTheme = ui.GetTheme();
-        const keel::f32 frameInset = activeTheme.Painter().GetChromeMetrics(activeTheme).frameBevelInset;
         const keel::f32 winRad = activeTheme.GetWindowCornerRadius();
         const keel::Optional<keel::f32> optWinRad = (winRad > 0.01f) ? keel::Optional<keel::f32>(winRad) : keel::kNullOpt;
 
         if (auto frame = guikit::Box(ui, {
             .gap = 0.0f,
-            .padding = guikit::Padding::All(frameInset),
+            .padding = guikit::Padding::All(0.0f),
             .width = guikit::SizeMode::Stretch,
             .border = {.width = 1.0f, .radius = optWinRad},
             .surface = guikit::SurfaceRole::Raised,
@@ -174,7 +173,7 @@ void RenderHeaderBarStage(guikit::Context& ui, ShowroomContext& /*ctx*/) {
 
         if (auto minimalFrame = guikit::Box(ui, {
             .gap = 0.0f,
-            .padding = guikit::Padding::All(frameInset),
+            .padding = guikit::Padding::All(0.0f),
             .width = guikit::SizeMode::Stretch,
             .border = {.width = 1.0f, .radius = optWinRad},
             .surface = guikit::SurfaceRole::Raised,
