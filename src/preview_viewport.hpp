@@ -451,7 +451,8 @@ inline void UpdatePreviewWindowResize(
 ) {
     if (winBounds.w <= 40.0f || winBounds.h <= 40.0f) return;
 
-    const guikit::Id winResizeId(keel::hash_args(winId.value, keel::u64(0x57494E5F52535Aull)));
+    constexpr keel::u64 kWindowResizeSeed = keel::hash_args("guikit::showroom::WindowResize");
+    const guikit::Id winResizeId(keel::hash_args(winId.value, kWindowResizeSeed));
     const guikit::Vec2 mouse = ui.GetMousePos();
     const guikit::Vec2 pressPos = ui.GetMousePressPos();
     const keel::f32 titleH = (titleHLogical + frameInset) * m.relScale;

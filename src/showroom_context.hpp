@@ -1,5 +1,6 @@
 #pragma once
 
+#include "guikit/core/i18n.hpp"
 #include "guikit/guikit.hpp"
 #include "keel/keel.h"
 #include "style/theme_studio_state.hpp"
