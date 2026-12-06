@@ -14,7 +14,7 @@ enum class ElementSlotPreset : keel::u8 {
 struct ElementStudioState {
     keel::usize layoutIdx = 0; // 0 = Auto, 1 = Stacked, 2 = Top, 3 = Bottom, 4 = Leading, 5 = Trailing
     guikit::UiSize elemSize = guikit::UiSize::Md;
-    guikit::Align align = guikit::Align::Start;
+    guikit::Alignment align = guikit::Alignment::Start;
     keel::usize widthModeIdx = 0; // 0 = Auto, 1 = Fit, 2 = Stretch, 3 = Fixed
     keel::f32 widthDp = 380.0f;
     bool showDescription = true;
@@ -137,7 +137,7 @@ void RenderElementInspector(guikit::Context& ui, ShowroomContext& /*ctx*/) {
     keel::usize alignIdx = keel::as<keel::usize>(s_state.align);
     if (auto el = guikit::Element(ui, {.label = "Alignment"})) {
         if (guikit::Segmented(ui, alignIdx, kLabelAlignNames).changed) {
-            s_state.align = keel::from_underlying<guikit::Align>(alignIdx);
+            s_state.align = keel::from_underlying<guikit::Alignment>(alignIdx);
         }
     }
 
@@ -204,8 +204,8 @@ keel::String GenerateElementCode(const ShowroomContext& ctx) {
             ElementLayoutEnumName(*layoutOpt)
         );
     }
-    if (s_state.align != guikit::Align::Start) {
-        keel::format_into(elemOpen, ",\n    .align = guikit::Align::{}", LabelAlignEnumName(s_state.align));
+    if (s_state.align != guikit::Alignment::Start) {
+        keel::format_into(elemOpen, ",\n    .align = guikit::Alignment::{}", LabelAlignEnumName(s_state.align));
     }
     if (const guikit::AxisSize elemW = ActiveElementWidth(); !elemW.IsAuto()) {
         keel::format_into(elemOpen, ",\n    .width = {}", ShowroomContext::FormatAxisSizeCode(elemW));

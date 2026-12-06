@@ -189,7 +189,7 @@ void RenderTokensTab(guikit::Context& ui, const guikit::UiTheme& built) {
             })) {
                 if (auto col = guikit::Column(ui, {.gap = 4.0f, .width = guikit::SizeMode::Stretch})) {
                     guikit::Text(ui, pairLabel, {.role = guikit::TextRole::LabelSmall, .variant = guikit::UiVariant::Muted});
-                    if (auto r = guikit::Row(ui, {.gap = 6.0f, .align = guikit::Align::Center, .width = guikit::SizeMode::Stretch})) {
+                    if (auto r = guikit::Row(ui, {.gap = 6.0f, .align = guikit::Alignment::Center, .width = guikit::SizeMode::Stretch})) {
                         guikit::Text(ui, ui.Format("{:.1f}:1", ratio), {.role = guikit::TextRole::TitleSmall});
                         guikit::Spacer(ui);
                         guikit::Tag(ui, ContrastGradeLabel(ratio), {
@@ -224,10 +224,10 @@ void RenderTokensTab(guikit::Context& ui, const guikit::UiTheme& built) {
     if (auto geoRow = guikit::Row(ui, {.gap = 12.0f, .equalWidths = true})) {
         if (auto radCard = guikit::Card(ui, {.gap = 10.0f, .padding = guikit::Padding::All(14.0f)})) {
             guikit::Heading(ui, {.label = ui.TrOr("ts.tok.radius_scale", "Radius Scale"), .level = guikit::HeadingLevel::H6});
-            if (auto r = guikit::Row(ui, {.gap = 12.0f, .align = guikit::Align::End})) {
+            if (auto r = guikit::Row(ui, {.gap = 12.0f, .align = guikit::Alignment::End})) {
                 for (keel::usize i = 0; i < kScaleSizes.size(); ++i) {
                     const keel::f32 rad = built.GetRadius(kScaleSizes[i]);
-                    if (auto col = guikit::Column(ui, {.gap = 4.0f, .align = guikit::Align::Center})) {
+                    if (auto col = guikit::Column(ui, {.gap = 4.0f, .align = guikit::Alignment::Center})) {
                         if (auto sample = guikit::Box(ui, {
                             .width = 36.0f,
                             .height = 36.0f,
@@ -245,7 +245,7 @@ void RenderTokensTab(guikit::Context& ui, const guikit::UiTheme& built) {
             guikit::Heading(ui, {.label = ui.TrOr("ts.tok.spacing_scale", "Spacing Scale"), .level = guikit::HeadingLevel::H6});
             for (keel::usize i = 0; i < kScaleSizes.size(); ++i) {
                 const keel::f32 sp = built.GetGap(kScaleSizes[i]);
-                if (auto r = guikit::Row(ui, {.gap = 8.0f, .align = guikit::Align::Center})) {
+                if (auto r = guikit::Row(ui, {.gap = 8.0f, .align = guikit::Alignment::Center})) {
                     if (auto lblBox = guikit::Box(ui, {.width = 24.0f})) {
                         guikit::Text(ui, kScaleLabels[i], {.role = guikit::TextRole::CodeSmall});
                     }
@@ -288,7 +288,7 @@ void RenderTypographyTab(guikit::Context& ui, const guikit::UiTheme& built) {
         for (keel::usize i = 0; i < headings.size(); ++i) {
             const auto& spec = headings[i];
             const auto& hm = built.GetHeading(spec.level);
-            if (auto row = guikit::Row(ui, {.gap = 14.0f, .align = guikit::Align::Center})) {
+            if (auto row = guikit::Row(ui, {.gap = 14.0f, .align = guikit::Alignment::Center})) {
                 if (auto metaBox = guikit::Box(ui, {.width = 76.0f})) {
                     guikit::Text(ui, ui.Format("{} · {:.0f}dp", spec.tag, hm.titleFontSize), {
                         .role = guikit::TextRole::CodeSmall,
@@ -327,7 +327,7 @@ void RenderTypographyTab(guikit::Context& ui, const guikit::UiTheme& built) {
             }};
             for (const auto& r : roles) {
                 const auto tm = built.GetTypography(r.role);
-                if (auto line = guikit::Row(ui, {.gap = 10.0f, .align = guikit::Align::Center})) {
+                if (auto line = guikit::Row(ui, {.gap = 10.0f, .align = guikit::Alignment::Center})) {
                     if (auto szBox = guikit::Box(ui, {.width = 50.0f})) {
                         guikit::Text(ui, ui.Format("{:.0f}/{:.0f}", tm.fontSize, tm.lineHeight), {
                             .role = guikit::TextRole::CodeSmall,
@@ -345,7 +345,7 @@ void RenderTypographyTab(guikit::Context& ui, const guikit::UiTheme& built) {
                 const auto& pal = built.palette;
                 auto inkRow = [&](keel::StringRef label, guikit::UiVariant v, guikit::Color c, bool useDirectColor = false) {
                     const keel::f32 ratio = guikit::Color::ContrastRatio(c, pal.surface);
-                    if (auto r = guikit::Row(ui, {.gap = 8.0f, .align = guikit::Align::Center})) {
+                    if (auto r = guikit::Row(ui, {.gap = 8.0f, .align = guikit::Alignment::Center})) {
                         if (useDirectColor) {
                             guikit::Text(ui, guikit::UiText{label, guikit::StateColor{c}}, {.role = guikit::TextRole::BodyMedium});
                         } else {
@@ -363,7 +363,7 @@ void RenderTypographyTab(guikit::Context& ui, const guikit::UiTheme& built) {
             }
 
             if (auto rhythmCard = guikit::Card(ui, {.gap = 6.0f, .padding = guikit::Padding::All(14.0f)})) {
-                if (auto hdr = guikit::Row(ui, {.align = guikit::Align::Center})) {
+                if (auto hdr = guikit::Row(ui, {.align = guikit::Alignment::Center})) {
                     guikit::Heading(ui, {.label = ui.TrOr("ts.typo.paragraph_lh", "Paragraph & Line Height"), .level = guikit::HeadingLevel::H6});
                     guikit::Spacer(ui);
                     guikit::Text(ui, ui.Format("{:.2f}x", built.lineHeightMultiplier), {
@@ -475,7 +475,7 @@ void RenderSurfacesTab(guikit::Context& ui, const guikit::UiTheme& built, ThemeS
 
     // 1b. Live Backdrop & Glass Refraction Stage
     if (auto stageCard = guikit::Card(ui, {.gap = 10.0f, .padding = guikit::Padding::All(14.0f)})) {
-        if (auto hdr = guikit::Row(ui, {.gap = 8.0f, .align = guikit::Align::Center})) {
+        if (auto hdr = guikit::Row(ui, {.gap = 8.0f, .align = guikit::Alignment::Center})) {
             guikit::Heading(ui, {.label = ui.TrOr("ts.surf.refraction", "Backdrop & Glass Refraction"), .level = guikit::HeadingLevel::H6});
             guikit::Spacer(ui);
             const bool gpuBlur = (ui.GetCanvas() != nullptr && ui.GetCanvas()->SupportsBackdropBlur());
@@ -897,16 +897,16 @@ void RenderControlsTab(guikit::Context& ui, ThemeStudioState& st) {
 
         if (auto c = guikit::Card(ui, {.gap = 12.0f, .padding = guikit::Padding::All(14.0f)})) {
             guikit::Heading(ui, {.label = ui.TrOr("ts.ctl.knobs", "Knobs"), .level = guikit::HeadingLevel::H6});
-            if (auto kRow = guikit::Row(ui, {.gap = 18.0f, .align = guikit::Align::Center, .justify = guikit::Justify::Center})) {
-                if (auto k1 = guikit::Column(ui, {.gap = 4.0f, .align = guikit::Align::Center})) {
+            if (auto kRow = guikit::Row(ui, {.gap = 18.0f, .align = guikit::Alignment::Center, .justify = guikit::Justify::Center})) {
+                if (auto k1 = guikit::Column(ui, {.gap = 4.0f, .align = guikit::Alignment::Center})) {
                     guikit::Knob(ui, st.sampleKnob, 0.0f, 100.0f, {.valueFormat = "{:.0f}%", .color = guikit::StateColor::Primary()});
                     guikit::Text(ui, ui.TrOr("ts.typo.ink_primary", "Primary"), {.role = guikit::TextRole::LabelSmall, .variant = guikit::UiVariant::Muted});
                 }
-                if (auto k2 = guikit::Column(ui, {.gap = 4.0f, .align = guikit::Align::Center})) {
+                if (auto k2 = guikit::Column(ui, {.gap = 4.0f, .align = guikit::Alignment::Center})) {
                     guikit::Knob(ui, st.sampleKnobAux, 0.0f, 100.0f, {.valueFormat = "{:.0f}%", .color = guikit::StateColor::Info()});
                     guikit::Text(ui, "Info", {.role = guikit::TextRole::LabelSmall, .variant = guikit::UiVariant::Muted});
                 }
-                if (auto k3 = guikit::Column(ui, {.gap = 4.0f, .align = guikit::Align::Center})) {
+                if (auto k3 = guikit::Column(ui, {.gap = 4.0f, .align = guikit::Alignment::Center})) {
                     keel::f32 disK = 50.0f;
                     guikit::Knob(ui, disK, 0.0f, 100.0f, {.valueFormat = "{:.0f}%", .disabled = true});
                     guikit::Text(ui, ui.TrOr("ts.typo.ink_disabled", "Disabled"), {.role = guikit::TextRole::LabelSmall, .variant = guikit::UiVariant::Muted});
@@ -921,7 +921,7 @@ void RenderDisplayTab(guikit::Context& ui, ThemeStudioState& st) {
     if (auto card = guikit::Card(ui, {.gap = 10.0f, .padding = guikit::Padding::All(14.0f)})) {
         guikit::Heading(ui, {.label = ui.TrOr("ts.dsp.tags", "Tags"), .level = guikit::HeadingLevel::H5});
         auto tagRow = [&](keel::StringRef styleLabel, guikit::TagStyle ts) {
-            if (auto r = guikit::Row(ui, {.gap = 8.0f, .align = guikit::Align::Center})) {
+            if (auto r = guikit::Row(ui, {.gap = 8.0f, .align = guikit::Alignment::Center})) {
                 if (auto lblBox = guikit::Box(ui, {.width = 58.0f})) {
                     guikit::Text(ui, styleLabel, {.role = guikit::TextRole::CodeSmall, .variant = guikit::UiVariant::Muted});
                 }
@@ -943,7 +943,7 @@ void RenderDisplayTab(guikit::Context& ui, ThemeStudioState& st) {
     // 2. ProgressBar & LevelMeter
     if (auto midRow = guikit::Row(ui, {.gap = 12.0f, .equalWidths = true})) {
         if (auto card = guikit::Card(ui, {.gap = 10.0f, .padding = guikit::Padding::All(14.0f)})) {
-            if (auto hdr = guikit::Row(ui, {.align = guikit::Align::Center})) {
+            if (auto hdr = guikit::Row(ui, {.align = guikit::Alignment::Center})) {
                 guikit::Heading(ui, {.label = "ProgressBar", .level = guikit::HeadingLevel::H6});
                 guikit::Spacer(ui);
                 if (auto el = guikit::Element(ui, {.label = ui.TrOr("ts.dsp.indeterminate", "Indeterminate"), .layout = guikit::ElementLayout::Trailing})) {
@@ -1667,7 +1667,7 @@ void RenderThemeStudioStage(guikit::Context& ui, ShowroomContext& ctx) {
                 }
                 if (auto tabStrip = guikit::Row(ui, {
                     .padding = guikit::Padding(14.0f, 8.0f, 14.0f, 0.0f),
-                    .align = guikit::Align::Center,
+                    .align = guikit::Alignment::Center,
                     .width = guikit::SizeMode::Stretch
                 })) {
                     guikit::TabBar(ui, st.activeStageTab, stageTabs);

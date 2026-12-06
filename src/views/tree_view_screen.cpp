@@ -144,10 +144,10 @@ void RenderTreeViewStage(guikit::Context& ui, ShowroomContext& ctx) {
     const bool indAssets = (assetsCheckedCount > 0 && assetsCheckedCount < 3);
 
     static constexpr keel::StaticArray<guikit::TableColumn, 4> kTreeCols = {{
-        {.title = "Node / Asset", .flex = 1.6f,    .minWidth = 200.0f, .align = guikit::Align::Start},
-        {.title = "Spec",         .width = 104.0f, .minWidth = 72.0f,  .align = guikit::Align::Start},
-        {.title = "Status",       .width = 96.0f,  .minWidth = 72.0f,  .align = guikit::Align::Center},
-        {.title = "Controls",     .width = 176.0f, .minWidth = 120.0f, .align = guikit::Align::End}
+        {.title = "Node / Asset", .flex = 1.6f,    .minWidth = 200.0f, .align = guikit::Alignment::Start},
+        {.title = "Spec",         .width = 104.0f, .minWidth = 72.0f,  .align = guikit::Alignment::Start},
+        {.title = "Status",       .width = 96.0f,  .minWidth = 72.0f,  .align = guikit::Alignment::Center},
+        {.title = "Controls",     .width = 176.0f, .minWidth = 120.0f, .align = guikit::Alignment::End}
     }};
 
     const bool useCols = s_tree.showColumns;
@@ -432,10 +432,10 @@ keel::String GenerateTreeViewCode(const ShowroomContext& ctx) {
     if (useCols) {
         out.append(
             "static constexpr keel::StaticArray<guikit::TableColumn, 4> kTreeCols = {{\n"
-            "    {.title = \"Node / Asset\", .flex = 1.6f,    .minWidth = 200.0f, .align = guikit::Align::Start},\n"
-            "    {.title = \"Spec\",         .width = 104.0f, .minWidth = 72.0f,  .align = guikit::Align::Start},\n"
-            "    {.title = \"Status\",       .width = 96.0f,  .minWidth = 72.0f,  .align = guikit::Align::Center},\n"
-            "    {.title = \"Controls\",     .width = 176.0f, .minWidth = 120.0f, .align = guikit::Align::End}\n"
+            "    {.title = \"Node / Asset\", .flex = 1.6f,    .minWidth = 200.0f, .align = guikit::Alignment::Start},\n"
+            "    {.title = \"Spec\",         .width = 104.0f, .minWidth = 72.0f,  .align = guikit::Alignment::Start},\n"
+            "    {.title = \"Status\",       .width = 96.0f,  .minWidth = 72.0f,  .align = guikit::Alignment::Center},\n"
+            "    {.title = \"Controls\",     .width = 176.0f, .minWidth = 120.0f, .align = guikit::Alignment::End}\n"
             "}};\n\n"
         );
     }

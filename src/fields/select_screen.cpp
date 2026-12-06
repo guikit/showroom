@@ -136,7 +136,7 @@ keel::String GenerateSelectCode(const ShowroomContext& ctx) {
     const keel::StringRef widgetCall = (mode == 0u)
         ? "Select(ui, presetIndex"
         : ((mode == 1u) ? "ComboBox(ui, presetIndex" : "Autocomplete(ui, customText");
-    const guikit::Align ctrlAlign = ctx.GetCtrlAlign(NavCategory::FieldSelect);
+    const guikit::Alignment ctrlAlign = ctx.GetCtrlAlign(NavCategory::FieldSelect);
     const bool hasCustomSize = (ctx.controlsSize != guikit::UiSize::None && ctx.controlsSize != guikit::UiSize::Md);
     const keel::FixedString<64> sizeLine = hasCustomSize
         ? keel::format_fixed<64>("    .size = guikit::UiSize::{},\n", SizeName(ctx.controlsSize))
@@ -147,7 +147,7 @@ keel::String GenerateSelectCode(const ShowroomContext& ctx) {
         "    .placeholder = \"{}\",\n"
         "    .prefix = {},\n"
         "    .maxVisibleItems = {},\n"
-        "    .align = guikit::Align::{},\n"
+        "    .align = guikit::Alignment::{},\n"
         "    .clearable = {},\n"
         "    .disabled = {},\n"
         "{}"
@@ -201,7 +201,7 @@ void RenderMultiSelectStage(guikit::Context& ui, ShowroomContext& ctx) {
 }
 
 keel::String GenerateMultiSelectCode(const ShowroomContext& ctx) {
-    const guikit::Align ctrlAlign = ctx.GetCtrlAlign(NavCategory::FieldMultiSelect);
+    const guikit::Alignment ctrlAlign = ctx.GetCtrlAlign(NavCategory::FieldMultiSelect);
     const bool hasCustomSize = (ctx.controlsSize != guikit::UiSize::None && ctx.controlsSize != guikit::UiSize::Md);
     const keel::FixedString<64> sizeLine = hasCustomSize
         ? keel::format_fixed<64>("    .size = guikit::UiSize::{},\n", SizeName(ctx.controlsSize))
@@ -212,7 +212,7 @@ keel::String GenerateMultiSelectCode(const ShowroomContext& ctx) {
         "    .placeholder = \"{}\",\n"
         "    .prefix = {},\n"
         "    .maxVisibleItems = {},\n"
-        "    .align = guikit::Align::{},\n"
+        "    .align = guikit::Alignment::{},\n"
         "    .searchable = {},\n"
         "    .clearable = {},\n"
         "    .disabled = {},\n"

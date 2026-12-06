@@ -400,22 +400,22 @@ constexpr keel::StringRef HeadingLayoutEnumName(guikit::HeadingLayout l) noexcep
     return "Stacked";
 }
 
-constexpr keel::StringRef LabelAlignEnumName(guikit::Align a) noexcept {
+constexpr keel::StringRef LabelAlignEnumName(guikit::Alignment a) noexcept {
     switch (a) {
-        case guikit::Align::Start:   return "Start";
-        case guikit::Align::Center:  return "Center";
-        case guikit::Align::End:     return "End";
-        case guikit::Align::Stretch: return "Stretch";
+        case guikit::Alignment::Start:   return "Start";
+        case guikit::Alignment::Center:  return "Center";
+        case guikit::Alignment::End:     return "End";
+        case guikit::Alignment::Stretch: return "Stretch";
     }
     return "Start";
 }
 
-constexpr keel::StringRef AlignName(guikit::Align a) noexcept {
+constexpr keel::StringRef AlignName(guikit::Alignment a) noexcept {
     switch (a) {
-        case guikit::Align::Start:   return "Start";
-        case guikit::Align::Center:  return "Center";
-        case guikit::Align::End:     return "End";
-        case guikit::Align::Stretch: return "Stretch";
+        case guikit::Alignment::Start:   return "Start";
+        case guikit::Alignment::Center:  return "Center";
+        case guikit::Alignment::End:     return "End";
+        case guikit::Alignment::Stretch: return "Stretch";
     }
     return "Center";
 }
@@ -710,8 +710,8 @@ struct ShowroomContext {
     keel::f32 ctrlHeightDp = 44.0f;         // 24..320 dp
     bool knobCustomDiameter = false;    // Optional explicit diameter override for Knob
     keel::f32 knobDiameterDp = 64.0f;       // 28..140 dp
-    guikit::Align ctrlAlign = guikit::Align::Center;      // Capsule content alignment for Button
-    guikit::Align ctrlSelectAlign = guikit::Align::Start; // Content alignment for Select
+    guikit::Alignment ctrlAlign = guikit::Alignment::Center;      // Capsule content alignment for Button
+    guikit::Alignment ctrlSelectAlign = guikit::Alignment::Start; // Content alignment for Select
     keel::StaticArray<keel::usize, kNavCategoryCount> ctrlBgIdxByCat{}; // 0 = Default (Theme) for all controls
     keel::StaticArray<keel::usize, kNavCategoryCount> demoVariantIdx{}; // Per-screen Demo Variant index (0 = default)
     keel::f32 ctrlBgTint = 1.0f;
@@ -877,7 +877,7 @@ struct ShowroomContext {
         return guikit::StateColor::FromVariant(btnVariant);
     }
 
-    constexpr guikit::Align GetCtrlAlign(NavCategory cat) const noexcept {
+    constexpr guikit::Alignment GetCtrlAlign(NavCategory cat) const noexcept {
         return (cat == NavCategory::FieldSelect || cat == NavCategory::FieldMultiSelect)
             ? ctrlSelectAlign
             : ctrlAlign;
@@ -1195,17 +1195,17 @@ struct ShowroomContext {
             cat == NavCategory::ActionSplitButton ||
             cat == NavCategory::FieldSelect ||
             cat == NavCategory::FieldMultiSelect) {
-            guikit::Align& targetAlign = (cat == NavCategory::FieldSelect || cat == NavCategory::FieldMultiSelect)
+            guikit::Alignment& targetAlign = (cat == NavCategory::FieldSelect || cat == NavCategory::FieldMultiSelect)
                 ? ctrlSelectAlign
                 : ctrlAlign;
-            keel::usize alignIdx = (targetAlign == guikit::Align::Start)
+            keel::usize alignIdx = (targetAlign == guikit::Alignment::Start)
                 ? 0
-                : ((targetAlign == guikit::Align::End) ? 2 : 1);
+                : ((targetAlign == guikit::Alignment::End) ? 2 : 1);
             if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.alignment", "Alignment")})) {
                 if (guikit::Segmented(ui, alignIdx, kLabelAlignNames).changed) {
                     targetAlign = (alignIdx == 0)
-                        ? guikit::Align::Start
-                        : ((alignIdx == 2) ? guikit::Align::End : guikit::Align::Center);
+                        ? guikit::Alignment::Start
+                        : ((alignIdx == 2) ? guikit::Alignment::End : guikit::Alignment::Center);
                 }
             }
         }

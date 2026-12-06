@@ -94,7 +94,7 @@ void RenderButtonStage(guikit::Context& ui, ShowroomContext& ctx) {
 }
 
 keel::String GenerateButtonCode(const ShowroomContext& ctx) {
-    const guikit::Align ctrlAlign = ctx.GetCtrlAlign(NavCategory::ActionButton);
+    const guikit::Alignment ctrlAlign = ctx.GetCtrlAlign(NavCategory::ActionButton);
     const bool hasCustomSize = (ctx.controlsSize != guikit::UiSize::None && ctx.controlsSize != guikit::UiSize::Md);
     const keel::FixedString<64> sizeLine = hasCustomSize
         ? keel::format_fixed<64>("    .size = guikit::UiSize::{},\n", SizeName(ctx.controlsSize))
@@ -110,7 +110,7 @@ keel::String GenerateButtonCode(const ShowroomContext& ctx) {
         "    .text = \"{}\",\n"
         "    .icon = {},\n"
         "    .iconPlacement = guikit::Placement::{},\n"
-        "    .align = guikit::Align::{},\n"
+        "    .align = guikit::Alignment::{},\n"
         "    .loading = {},\n"
         "    .square = {},\n"
         "    .disabled = {},\n"

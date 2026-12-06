@@ -8,7 +8,7 @@ struct HeadingStudioState {
     guikit::HeadingLevel level = guikit::HeadingLevel::H3;
     guikit::HeadingLayout layout = guikit::HeadingLayout::Stacked;
     guikit::HeadingSeparator separator = guikit::HeadingSeparator::Bottom;
-    guikit::Align align = guikit::Align::Start;
+    guikit::Alignment align = guikit::Alignment::Start;
     keel::usize widthModeIdx = 0; // 0 = Auto (Stretch), 1 = Fit, 2 = Stretch, 3 = Fixed
     keel::f32 widthDp = 360.0f;
     bool showSubtitle = true;
@@ -88,7 +88,7 @@ void RenderHeadingInspector(guikit::Context& ui, ShowroomContext&) {
     keel::usize alignIdx = keel::as<keel::usize>(s_state.align);
     if (auto el = guikit::Element(ui, {.label = "Alignment"})) {
         if (guikit::Segmented(ui, alignIdx, kLabelAlignNames).changed) {
-            s_state.align = keel::from_underlying<guikit::Align>(alignIdx);
+            s_state.align = keel::from_underlying<guikit::Alignment>(alignIdx);
         }
     }
 
@@ -150,8 +150,8 @@ keel::String GenerateHeadingCode(const ShowroomContext&) {
             HeadingLayoutEnumName(s_state.layout)
         );
     }
-    if (s_state.align != guikit::Align::Start) {
-        keel::format_into(stmt, ",\n    .align = guikit::Align::{}", LabelAlignEnumName(s_state.align));
+    if (s_state.align != guikit::Alignment::Start) {
+        keel::format_into(stmt, ",\n    .align = guikit::Alignment::{}", LabelAlignEnumName(s_state.align));
     }
     if (const guikit::AxisSize headingW = ActiveHeadingWidth(); !headingW.IsAuto()) {
         keel::format_into(stmt, ",\n    .width = {}", ShowroomContext::FormatAxisSizeCode(headingW));

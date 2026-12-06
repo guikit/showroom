@@ -19,8 +19,8 @@ struct ImageState {
     static constexpr keel::StaticArray<keel::StringRef, 5> fitModeNames = {
         "Contain", "Cover", "Fill", "ScaleDown", "Original"
     };
-    guikit::Align alignX = guikit::Align::Center;
-    guikit::Align alignY = guikit::Align::Center;
+    guikit::Alignment alignX = guikit::Alignment::Center;
+    guikit::Alignment alignY = guikit::Alignment::Center;
     keel::f32 opacityPct = 100.0f;
     bool checkerboard = true;
 };
@@ -48,14 +48,14 @@ void RenderImageInspector(guikit::Context& ui, ShowroomContext&) {
     keel::usize axIdx = keel::as<keel::usize>(s_state.alignX);
     if (auto el = guikit::Element(ui, {.label = "Horizontal Fit Align"})) {
         if (guikit::Segmented(ui, axIdx, kLabelAlignNames).changed) {
-            s_state.alignX = keel::from_underlying<guikit::Align>(axIdx);
+            s_state.alignX = keel::from_underlying<guikit::Alignment>(axIdx);
         }
     }
 
     keel::usize ayIdx = keel::as<keel::usize>(s_state.alignY);
     if (auto el = guikit::Element(ui, {.label = "Vertical Fit Align"})) {
         if (guikit::Segmented(ui, ayIdx, kLabelAlignNames).changed) {
-            s_state.alignY = keel::from_underlying<guikit::Align>(ayIdx);
+            s_state.alignY = keel::from_underlying<guikit::Alignment>(ayIdx);
         }
     }
 
@@ -99,8 +99,8 @@ keel::String GenerateImageCode(const ShowroomContext& ctx) {
         "guikit::Image(ui, \"{}\", {{\n"
         "    .alt = \"{}\",\n"
         "    .fit = guikit::ObjectFit::{},\n"
-        "    .alignX = guikit::Align::{},\n"
-        "    .alignY = guikit::Align::{},\n"
+        "    .alignX = guikit::Alignment::{},\n"
+        "    .alignY = guikit::Alignment::{},\n"
         "    .checkerboard = {},\n"
         "    .opacity = {},\n"
         "    .disabled = {},\n"

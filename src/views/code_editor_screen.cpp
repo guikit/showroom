@@ -614,9 +614,9 @@ void RenderCodeEditorStage(guikit::Context& ui, ShowroomContext& ctx) {
         default: break;
     }
 
-    const guikit::Align dbgAlign = (s_state.debugToolbarAlignIdx == 0)
-        ? guikit::Align::Start
-        : ((s_state.debugToolbarAlignIdx == 2) ? guikit::Align::End : guikit::Align::Center);
+    const guikit::Alignment dbgAlign = (s_state.debugToolbarAlignIdx == 0)
+        ? guikit::Alignment::Start
+        : ((s_state.debugToolbarAlignIdx == 2) ? guikit::Alignment::End : guikit::Alignment::Center);
 
     guikit::TextAreaResponse resp{};
     if (auto el = guikit::Element(ui, {
@@ -750,8 +750,8 @@ keel::String GenerateCodeEditorCode(const ShowroomContext& ctx) {
     else if (s_state.colorScheme == 7) palLine = "guikit::SyntaxPalette::GitHubLight()";
 
     const keel::StringRef dbgAlignStr = (s_state.debugToolbarAlignIdx == 0)
-        ? "guikit::Align::Start"
-        : ((s_state.debugToolbarAlignIdx == 2) ? "guikit::Align::End" : "guikit::Align::Center");
+        ? "guikit::Alignment::Start"
+        : ((s_state.debugToolbarAlignIdx == 2) ? "guikit::Alignment::End" : "guikit::Alignment::Center");
 
     const keel::String sizeLine = (ctx.controlsSize != guikit::UiSize::None && ctx.controlsSize != guikit::UiSize::Md)
         ? keel::format("    .size = guikit::UiSize::{},\n", SizeName(ctx.controlsSize))

@@ -278,14 +278,14 @@ void RenderTableStage(guikit::Context& ui, ShowroomContext& ctx) {
         }
 
         static const keel::StaticArray<TableColumn, 8> kTaskCols = {{
-            {.title = "Done",     .width = 56.0f,  .minWidth = 48.0f,  .align = Align::Center, .sortable = true},
-            {.title = "ID",       .width = 80.0f,  .minWidth = 64.0f,  .align = Align::Start,  .sortable = true},
-            {.title = "Task",     .flex = 2.0f,    .minWidth = 170.0f, .align = Align::Start,  .sortable = true},
-            {.title = "Category", .width = 114.0f, .minWidth = 92.0f,  .align = Align::Start,  .sortable = true},
-            {.title = "Owner",    .width = 86.0f,  .minWidth = 70.0f,  .align = Align::Start,  .sortable = true},
-            {.title = "Progress", .flex = 1.1f,    .minWidth = 120.0f, .align = Align::Start,  .sortable = true},
-            {.title = "Status",   .width = 110.0f, .minWidth = 90.0f,  .align = Align::Center, .sortable = true},
-            {.title = "Actions",  .width = 90.0f,  .minWidth = 84.0f,  .align = Align::Center, .sortable = false, .resizable = false}
+            {.title = "Done",     .width = 56.0f,  .minWidth = 48.0f,  .align = Alignment::Center, .sortable = true},
+            {.title = "ID",       .width = 80.0f,  .minWidth = 64.0f,  .align = Alignment::Start,  .sortable = true},
+            {.title = "Task",     .flex = 2.0f,    .minWidth = 170.0f, .align = Alignment::Start,  .sortable = true},
+            {.title = "Category", .width = 114.0f, .minWidth = 92.0f,  .align = Alignment::Start,  .sortable = true},
+            {.title = "Owner",    .width = 86.0f,  .minWidth = 70.0f,  .align = Alignment::Start,  .sortable = true},
+            {.title = "Progress", .flex = 1.1f,    .minWidth = 120.0f, .align = Alignment::Start,  .sortable = true},
+            {.title = "Status",   .width = 110.0f, .minWidth = 90.0f,  .align = Alignment::Center, .sortable = true},
+            {.title = "Actions",  .width = 90.0f,  .minWidth = 84.0f,  .align = Alignment::Center, .sortable = false, .resizable = false}
         }};
 
         char footerBuf[128];
@@ -442,12 +442,12 @@ void RenderTableStage(guikit::Context& ui, ShowroomContext& ctx) {
         constexpr keel::usize kTotalVirtualRows = 100000;
 
         static const keel::StaticArray<TableColumn, 6> kVirtualCols = {{
-            {.title = "Record ID", .width = 112.0f, .minWidth = 84.0f,  .align = Align::Start,  .sortable = true},
-            {.title = "Item Name", .flex = 1.6f,    .minWidth = 150.0f, .align = Align::Start,  .sortable = true},
-            {.title = "Category",  .width = 110.0f, .minWidth = 84.0f,  .align = Align::Center, .sortable = true},
-            {.title = "Updated",   .width = 140.0f, .minWidth = 110.0f, .align = Align::Start,  .sortable = true},
-            {.title = "Size",      .width = 98.0f,  .minWidth = 78.0f,  .align = Align::End,    .sortable = true},
-            {.title = "Status",    .width = 104.0f, .minWidth = 84.0f,  .align = Align::Center, .sortable = true}
+            {.title = "Record ID", .width = 112.0f, .minWidth = 84.0f,  .align = Alignment::Start,  .sortable = true},
+            {.title = "Item Name", .flex = 1.6f,    .minWidth = 150.0f, .align = Alignment::Start,  .sortable = true},
+            {.title = "Category",  .width = 110.0f, .minWidth = 84.0f,  .align = Alignment::Center, .sortable = true},
+            {.title = "Updated",   .width = 140.0f, .minWidth = 110.0f, .align = Alignment::Start,  .sortable = true},
+            {.title = "Size",      .width = 98.0f,  .minWidth = 78.0f,  .align = Alignment::End,    .sortable = true},
+            {.title = "Status",    .width = 104.0f, .minWidth = 84.0f,  .align = Alignment::Center, .sortable = true}
         }};
 
         char ftrBuf[128];
@@ -531,30 +531,30 @@ void RenderTableStage(guikit::Context& ui, ShowroomContext& ctx) {
         // Variant 2: Wide Grid (24 columns x 200 rows) — proves unlimited columns, frozen columns & O(1) CellAt() culling
         constexpr keel::usize kWideRows = 200;
         static const keel::StaticArray<TableColumn, 24> kWideCols = {{
-            {.title = "ID",       .width = 76.0f,  .minWidth = 60.0f, .align = Align::Start,  .sortable = true},
-            {.title = "Project",  .width = 148.0f, .minWidth = 96.0f, .align = Align::Start,  .sortable = true},
-            {.title = "Team",     .width = 104.0f, .minWidth = 76.0f, .align = Align::Center, .sortable = false},
-            {.title = "Region",   .width = 96.0f,  .minWidth = 72.0f, .align = Align::Center, .sortable = false},
-            {.title = "Jan",      .width = 76.0f,  .minWidth = 56.0f, .align = Align::End,    .sortable = false},
-            {.title = "Feb",      .width = 76.0f,  .minWidth = 56.0f, .align = Align::End,    .sortable = false},
-            {.title = "Mar",      .width = 76.0f,  .minWidth = 56.0f, .align = Align::End,    .sortable = false},
-            {.title = "Q1 Total", .width = 88.0f,  .minWidth = 64.0f, .align = Align::End,    .sortable = false},
-            {.title = "Apr",      .width = 76.0f,  .minWidth = 56.0f, .align = Align::End,    .sortable = false},
-            {.title = "May",      .width = 76.0f,  .minWidth = 56.0f, .align = Align::End,    .sortable = false},
-            {.title = "Jun",      .width = 76.0f,  .minWidth = 56.0f, .align = Align::End,    .sortable = false},
-            {.title = "Q2 Total", .width = 88.0f,  .minWidth = 64.0f, .align = Align::End,    .sortable = false},
-            {.title = "Jul",      .width = 76.0f,  .minWidth = 56.0f, .align = Align::End,    .sortable = false},
-            {.title = "Aug",      .width = 76.0f,  .minWidth = 56.0f, .align = Align::End,    .sortable = false},
-            {.title = "Sep",      .width = 76.0f,  .minWidth = 56.0f, .align = Align::End,    .sortable = false},
-            {.title = "Q3 Total", .width = 88.0f,  .minWidth = 64.0f, .align = Align::End,    .sortable = false},
-            {.title = "Oct",      .width = 76.0f,  .minWidth = 56.0f, .align = Align::End,    .sortable = false},
-            {.title = "Nov",      .width = 76.0f,  .minWidth = 56.0f, .align = Align::End,    .sortable = false},
-            {.title = "Dec",      .width = 76.0f,  .minWidth = 56.0f, .align = Align::End,    .sortable = false},
-            {.title = "Q4 Total", .width = 88.0f,  .minWidth = 64.0f, .align = Align::End,    .sortable = false},
-            {.title = "Budget",   .width = 92.0f,  .minWidth = 72.0f, .align = Align::End,    .sortable = false},
-            {.title = "Actual",   .width = 92.0f,  .minWidth = 72.0f, .align = Align::End,    .sortable = false},
-            {.title = "Variance", .width = 92.0f,  .minWidth = 72.0f, .align = Align::End,    .sortable = false},
-            {.title = "Status",   .width = 104.0f, .minWidth = 84.0f, .align = Align::Center, .sortable = false}
+            {.title = "ID",       .width = 76.0f,  .minWidth = 60.0f, .align = Alignment::Start,  .sortable = true},
+            {.title = "Project",  .width = 148.0f, .minWidth = 96.0f, .align = Alignment::Start,  .sortable = true},
+            {.title = "Team",     .width = 104.0f, .minWidth = 76.0f, .align = Alignment::Center, .sortable = false},
+            {.title = "Region",   .width = 96.0f,  .minWidth = 72.0f, .align = Alignment::Center, .sortable = false},
+            {.title = "Jan",      .width = 76.0f,  .minWidth = 56.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Feb",      .width = 76.0f,  .minWidth = 56.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Mar",      .width = 76.0f,  .minWidth = 56.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Q1 Total", .width = 88.0f,  .minWidth = 64.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Apr",      .width = 76.0f,  .minWidth = 56.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "May",      .width = 76.0f,  .minWidth = 56.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Jun",      .width = 76.0f,  .minWidth = 56.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Q2 Total", .width = 88.0f,  .minWidth = 64.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Jul",      .width = 76.0f,  .minWidth = 56.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Aug",      .width = 76.0f,  .minWidth = 56.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Sep",      .width = 76.0f,  .minWidth = 56.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Q3 Total", .width = 88.0f,  .minWidth = 64.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Oct",      .width = 76.0f,  .minWidth = 56.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Nov",      .width = 76.0f,  .minWidth = 56.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Dec",      .width = 76.0f,  .minWidth = 56.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Q4 Total", .width = 88.0f,  .minWidth = 64.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Budget",   .width = 92.0f,  .minWidth = 72.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Actual",   .width = 92.0f,  .minWidth = 72.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Variance", .width = 92.0f,  .minWidth = 72.0f, .align = Alignment::End,    .sortable = false},
+            {.title = "Status",   .width = 104.0f, .minWidth = 84.0f, .align = Alignment::Center, .sortable = false}
         }};
 
         char ftrBuf[128];
@@ -710,13 +710,13 @@ keel::String GenerateTableCode(const ShowroomContext& ctx) {
     const keel::StringRef cellSizeName = SizeName(g_tableDemo.cellWidgetSize);
     return keel::format(
         "static const keel::StaticArray<guikit::TableColumn, 7> cols = {{{{\n"
-        "    {{.title = \"Done\",     .width = 56.0f,  .align = guikit::Align::Center, .sortable = true}},\n"
+        "    {{.title = \"Done\",     .width = 56.0f,  .align = guikit::Alignment::Center, .sortable = true}},\n"
         "    {{.title = \"ID\",       .width = 80.0f,  .sortable = true}},\n"
         "    {{.title = \"Task\",     .flex = 2.0f,    .sortable = true}},\n"
         "    {{.title = \"Category\", .width = 114.0f, .sortable = true}},\n"
         "    {{.title = \"Progress\", .flex = 1.1f,    .sortable = true}},\n"
-        "    {{.title = \"Status\",   .width = 110.0f, .align = guikit::Align::Center, .sortable = true}},\n"
-        "    {{.title = \"Actions\",  .width = 90.0f,  .align = guikit::Align::Center}}\n"
+        "    {{.title = \"Status\",   .width = 110.0f, .align = guikit::Alignment::Center, .sortable = true}},\n"
+        "    {{.title = \"Actions\",  .width = 90.0f,  .align = guikit::Alignment::Center}}\n"
         "}}}};\n\n"
         "if (auto table = guikit::Table(ui, cols, {{\n"
         "    .totalRows = rows.size(),\n"
