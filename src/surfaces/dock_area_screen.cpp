@@ -15,6 +15,7 @@ struct DockAreaDemoState {
     bool reorderable = true;
     bool dockable = true;
     bool tearable = true;
+    bool collapsible = true;
     bool expandable = true;
     bool expandCloseOnBackdrop = true;
     bool expandCloseOnEscape = true;
@@ -129,6 +130,9 @@ void RenderDockAreaInspector(guikit::Context& ui, ShowroomContext& /*ctx*/) {
     if (auto el = guikit::Element(ui, {.label = "Tearable Floating", .description = "Drag tab outside DockArea or click Float button in tab bar"})) {
         guikit::Switch(ui, s_dock.tearable);
     }
+    if (auto el = guikit::Element(ui, {.label = "Collapsible Rails", .description = "Collapse side/bottom dock groups into compact sidebar-style tab rails"})) {
+        guikit::Switch(ui, s_dock.collapsible);
+    }
     if (auto el = guikit::Element(ui, {.label = "Expandable Panels", .description = "Double-click a tab or click Expand for Modal / Fullscreen"})) {
         guikit::Switch(ui, s_dock.expandable);
     }
@@ -179,6 +183,7 @@ void RenderDockAreaStage(guikit::Context& ui, ShowroomContext& /*ctx*/) {
         .reorderable = s_dock.reorderable,
         .dockable = s_dock.dockable,
         .tearable = s_dock.tearable,
+        .collapsible = s_dock.collapsible,
         .expandable = s_dock.expandable,
         .expandCloseOnBackdrop = s_dock.expandCloseOnBackdrop,
         .expandCloseOnEscape = s_dock.expandCloseOnEscape,
