@@ -246,7 +246,7 @@ void RenderLocalizationStage(guikit::Context& ui, ShowroomContext& ctx) {
         .numberFormat = nfOverride,
         .dateTimeFormat = dtfOverride
     });
-    (void)fmtZone;
+    keel::unused(fmtZone);
 
     if (auto root = guikit::Column(ui, {
         .gap = 12.0f,
@@ -408,20 +408,20 @@ void RenderLocalizationStage(guikit::Context& ui, ShowroomContext& ctx) {
 
                     if (auto row = guikit::Wrap(ui, {.gap = 12.0f, .align = guikit::Alignment::Center, .width = guikit::SizeMode::Stretch})) {
                         guikit::Text(ui, ui.TrOr("i18n.ctx.menu_action", "Menu:"), {.variant = guikit::UiVariant::Secondary});
-                        (void)guikit::Button(ui, {
+                        keel::discard(guikit::Button(ui, {
                             .text = ui.TrCtx("menu", "Open"),
                             .icon = guikit::Icon::Folder(),
                             .variant = guikit::UiVariant::Primary
-                        });
+                        }));
 
                         guikit::Text(ui, ui.TrOr("i18n.ctx.port_state", "Status:"), {.variant = guikit::UiVariant::Secondary});
                         guikit::Tag(ui, ui.TrCtx("status", "Open"), {.variant = guikit::UiVariant::Success});
 
                         guikit::Text(ui, ui.TrOr("i18n.ctx.ui_verb", "Verb:"), {.variant = guikit::UiVariant::Secondary});
-                        (void)guikit::Button(ui, {
+                        keel::discard(guikit::Button(ui, {
                             .text = ui.TrCtx("action", "Pin"),
                             .variant = guikit::UiVariant::Secondary
-                        });
+                        }));
 
                         guikit::Text(ui, ui.TrOr("i18n.ctx.gpio_noun", "Hardware:"), {.variant = guikit::UiVariant::Secondary});
                         guikit::Tag(ui, ui.TrCtx("hardware", "Pin"), {.variant = guikit::UiVariant::Info});
@@ -727,11 +727,11 @@ void RenderLocalizationStage(guikit::Context& ui, ShowroomContext& ctx) {
                                 {.role = guikit::TextRole::BodyMedium, .variant = guikit::UiVariant::Primary}
                             );
                             if (auto cRow = guikit::Row(ui, {.gap = 8.0f, .align = guikit::Alignment::Center})) {
-                                (void)guikit::Button(ui, {
+                                keel::discard(guikit::Button(ui, {
                                     .text = ui.TrCtx("toolbar", "Run"),
                                     .icon = guikit::Icon::Play(),
                                     .variant = guikit::UiVariant::Primary
-                                });
+                                }));
                                 guikit::Tag(ui, ui.TrCtx("status", "Run"), {.variant = guikit::UiVariant::Success});
                             }
                         }

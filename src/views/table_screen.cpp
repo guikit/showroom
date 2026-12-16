@@ -290,23 +290,23 @@ void RenderTableStage(guikit::Context& ui, ShowroomContext& ctx) {
 
         char footerBuf[128];
         if (!g_tableDemo.lastAction.empty()) {
-            (void)keel::format_buf(footerBuf, sizeof(footerBuf), "{}", g_tableDemo.lastAction.as_ref());
+            keel::discard(keel::format_buf(footerBuf, sizeof(footerBuf), "{}", g_tableDemo.lastAction.as_ref()));
         } else if (g_tableDemo.multiSelect && g_tableDemo.selectedRows.size() > 1) {
-            (void)keel::format_buf(
+            keel::discard(keel::format_buf(
                 footerBuf, sizeof(footerBuf),
                 "{} tasks selected | Ctrl+Click toggle, Shift+Click range, Ctrl+A all",
                 g_tableDemo.selectedRows.size()
-            );
+            ));
         } else {
             const keel::StringRef selTitle =
                 (g_tableDemo.selectedRow >= 0 && keel::as<keel::usize>(g_tableDemo.selectedRow) < filteredIndices.size())
                     ? g_tableDemo.rows[filteredIndices[keel::as<keel::usize>(g_tableDemo.selectedRow)]].title.as_ref()
                     : keel::StringRef("None");
-            (void)keel::format_buf(
+            keel::discard(keel::format_buf(
                 footerBuf, sizeof(footerBuf),
                 "Selected: {} | Double-click divider to reset widths",
                 selTitle
-            );
+            ));
         }
 
         if (auto table = guikit::Table(ui, kTaskCols, {
@@ -451,11 +451,11 @@ void RenderTableStage(guikit::Context& ui, ShowroomContext& ctx) {
         }};
 
         char ftrBuf[128];
-        (void)keel::format_buf(
+        keel::discard(keel::format_buf(
             ftrBuf, sizeof(ftrBuf),
             "O(1) Virtualized: Materialized {} rows out of 100,000",
             g_tableDemo.lastVisibleCount
-        );
+        ));
 
         if (auto table = guikit::Table(ui, kVirtualCols, {
             .totalRows = kTotalVirtualRows,
@@ -558,13 +558,13 @@ void RenderTableStage(guikit::Context& ui, ShowroomContext& ctx) {
         }};
 
         char ftrBuf[128];
-        (void)keel::format_buf(
+        keel::discard(keel::format_buf(
             ftrBuf, sizeof(ftrBuf),
             "24 Cols (O(1) CellAt) | Frozen: {} | Scroll cols {}..{}",
             g_tableDemo.wideFrozenColumns,
             g_tableDemo.lastFirstCol + 1,
             g_tableDemo.lastEndCol
-        );
+        ));
 
         if (auto table = guikit::Table(ui, kWideCols, {
             .totalRows = kWideRows,

@@ -504,11 +504,11 @@ public:
     ) {
         keel::Optional<SceneItemScope> itemScope;
         if (!refDes.empty()) {
-            (void)itemScope.emplace(m_scene.Item({
+            keel::discard(itemScope.emplace(m_scene.Item({
                 .id = refDes,
                 .title = partNum,
                 .category = isZener ? "Zener Reference" : "Diode"
-            }));
+            })));
         }
         const keel::f32 rad = keel::deg_to_rad(dirDeg);
         const Vec2 dir{keel::cos(rad), keel::sin(rad)};

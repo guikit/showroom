@@ -134,14 +134,14 @@ void RenderMenuBarStage(guikit::Context& ui, ShowroomContext& ctx) {
 
             if (auto view = mb.Menu("View", dropOpts)) {
                 view.Section("WORKSPACE");
-                (void)view.Checkbox("Show Grid", s_mb.showGrid, {.keepOpen = true});
-                (void)view.Checkbox("Show Minimap", s_mb.showMinimap, {.keepOpen = true});
-                (void)view.Checkbox("Show Rulers", s_mb.showRulers, {.keepOpen = true});
+                keel::discard(view.Checkbox("Show Grid", s_mb.showGrid, {.keepOpen = true}));
+                keel::discard(view.Checkbox("Show Minimap", s_mb.showMinimap, {.keepOpen = true}));
+                keel::discard(view.Checkbox("Show Rulers", s_mb.showRulers, {.keepOpen = true}));
                 view.Separator();
                 view.Section("DENSITY");
-                (void)view.Radio("Compact", s_mb.densityIdx, 0);
-                (void)view.Radio("Standard", s_mb.densityIdx, 1);
-                (void)view.Radio("Comfortable", s_mb.densityIdx, 2);
+                keel::discard(view.Radio("Compact", s_mb.densityIdx, 0));
+                keel::discard(view.Radio("Standard", s_mb.densityIdx, 1));
+                keel::discard(view.Radio("Comfortable", s_mb.densityIdx, 2));
                 view.Separator();
                 if (auto zoom = view.SubMenu("Zoom Level", {.icon = guikit::Icon::Search()})) {
                     static constexpr keel::i32 kZooms[] = {50, 75, 100, 125, 150, 200};
@@ -219,8 +219,8 @@ void RenderMenuBarStage(guikit::Context& ui, ShowroomContext& ctx) {
                     if (ins.Item("Data Table"))  RecordAction(ui, "Inserted Data Table");
                 }
                 ctxMenu.Separator();
-                (void)ctxMenu.Checkbox("Show Grid", s_mb.showGrid, {.keepOpen = true});
-                (void)ctxMenu.Checkbox("Show Rulers", s_mb.showRulers, {.keepOpen = true});
+                keel::discard(ctxMenu.Checkbox("Show Grid", s_mb.showGrid, {.keepOpen = true}));
+                keel::discard(ctxMenu.Checkbox("Show Rulers", s_mb.showRulers, {.keepOpen = true}));
                 ctxMenu.Separator();
                 if (ctxMenu.Item("Clear Selection", {.icon = guikit::Icon::Trash(), .variant = guikit::UiVariant::Danger})) {
                     RecordAction(ui, "Selection cleared", guikit::UiVariant::Danger);

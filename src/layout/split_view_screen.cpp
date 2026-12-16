@@ -95,7 +95,7 @@ void RenderSplitViewInspector(guikit::Context& ui, ShowroomContext& ctx) {
         s_split.primaryRatio = 0.35f;
         s_split.secondaryRatio = 0.55f;
     }
-    (void)ctx;
+    keel::unused(ctx);
 }
 
 void RenderSplitViewStage(guikit::Context& ui, ShowroomContext& ctx) {

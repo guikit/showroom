@@ -65,7 +65,7 @@ void RenderDatePickerStage(guikit::Context& ui, ShowroomContext& ctx) {
         opts.status = ctx.ctrlFieldStatus;
         opts.background = ctx.GetControlBackground(navCat);
         opts.border = ctx.GetCtrlBorder();
-        (void)guikit::DatePicker(ui, s_state.value, opts);
+        keel::discard(guikit::DatePicker(ui, s_state.value, opts));
     });
 }
 
