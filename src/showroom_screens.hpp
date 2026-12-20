@@ -36,4 +36,9 @@ void RenderBpmnInspector(guikit::Context& ui, ShowroomContext& ctx);
 void RenderBpmnStage(guikit::Context& ui, ShowroomContext& ctx);
 keel::String GenerateBpmnCode(const ShowroomContext& ctx);
 
+void RenderPlotInspector(guikit::Context& ui, ShowroomContext& ctx);
+void RenderPlotStage(guikit::Context& ui, ShowroomContext& ctx);
+keel::String GeneratePlotCode(const ShowroomContext& ctx);
+void ReleasePlotDemoBuffers() noexcept;
+
 } // namespace guikit::showroom

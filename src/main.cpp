@@ -104,5 +104,16 @@ int main(int argc, char* argv[]) {
         .releaseBuffers = nullptr
     });
 
+    showroom.RegisterExtension({
+        .navLabel = "Scientific Plot",
+        .title = "Scientific Plot — 2D/3D/Polar Figures & Client LOD",
+        .icon = guikit::Icon::LineChart(),
+        .isGpuScene = false,
+        .renderInspector = &guikit::showroom::RenderPlotInspector,
+        .renderStage = &guikit::showroom::RenderPlotStage,
+        .generateCode = &guikit::showroom::GeneratePlotCode,
+        .releaseBuffers = &guikit::showroom::ReleasePlotDemoBuffers
+    });
+
     return showroom.Run();
 }

@@ -115,6 +115,7 @@ set(GUIKIT_SHOWROOM_SOURCES
     src/modules/attitude_screen.cpp
     src/modules/car_dashboard_screen.cpp
     src/modules/bpmn_screen.cpp
+    src/modules/plot_screen.cpp
 )
 
 if (WIN32)
@@ -144,6 +145,7 @@ if (TARGET guikit::native)
         guikit::signal
         guikit::cockpit
         guikit::diagram
+        guikit::plot
     )
     if (TARGET guikit::text)
         target_link_libraries(guikit_showroom PRIVATE guikit::text)
