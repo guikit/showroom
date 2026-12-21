@@ -182,6 +182,7 @@ void RenderHeaderBarStage(guikit::Context& ui, ShowroomContext& /*ctx*/) {
             if (auto hb = guikit::HeaderBar(ui, {
                 .title = "Minimal Utility Window",
                 .centerTitle = true,
+                .showWindowControls = (s_hb.placement != guikit::WindowControlsPlacement::None),
                 .controlsPlacement = s_hb.placement,
                 .bindToWindow = false,
                 .maximizedOverride = s_hb.simMaximized,

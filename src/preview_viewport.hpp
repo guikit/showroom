@@ -639,6 +639,7 @@ inline void RenderPreviewWindowShell(
                 if (auto hb = guikit::HeaderBar(ui, {
                     .title = displayTitle,
                     .subtitle = ui.Format("{} x {}", clientW, clientH),
+                    .showWindowControls = true,
                     .bindToWindow = false,
                     .maximizedOverride = !demoCtx.previewWindowCustomSize,
                     .focusedOverride = true,
