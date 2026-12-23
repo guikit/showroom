@@ -490,7 +490,7 @@ inline void UpdatePreviewWindowResize(
     const keel::u8 hovEdge = canHoverEdge ? hitEdgeAt(mouse) : 0;
     if (hovEdge != demoCtx.previewWindowHoverEdge) {
         demoCtx.previewWindowHoverEdge = hovEdge;
-        ui.InvalidateAll();
+        ui.RequestRepaint(1);
     }
 
     auto applyEdgeCursor = [&](keel::u8 edge) {

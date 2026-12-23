@@ -2,6 +2,8 @@
 #include "showroom_window.hpp"
 #if defined(GUIKIT_SHOWROOM_USE_NATIVE) && GUIKIT_SHOWROOM_USE_NATIVE
 #include "guikit/native.hpp"
+#elif defined(GUIKIT_SHOWROOM_USE_BARE) && GUIKIT_SHOWROOM_USE_BARE
+#include "guikit/bare.hpp"
 #elif defined(GUIKIT_HAS_BACKEND_SDL3) && GUIKIT_HAS_BACKEND_SDL3
 #include "guikit/sdl.hpp"
 #endif

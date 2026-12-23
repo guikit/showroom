@@ -211,3 +211,47 @@ if (TARGET guikit::backend_sdl3)
         )
     endif()
 endif()
+
+# 3. Freestanding Bare-Metal Target: guikit_showroom_bare (AArch64 QEMU virt / x86_64 UEFI OVMF)
+if (TARGET guikit::bare AND COMMAND guikit_add_bare_app AND (KEEL_FREESTANDING OR CMAKE_SYSTEM_NAME STREQUAL "Generic"))
+    set(_SHOWROOM_GEN_ASSETS_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/../guikit/cmake/GenerateEmbeddedAssets.cmake")
+    set(_SHOWROOM_BARE_ASSET_CPP "${CMAKE_CURRENT_BINARY_DIR}/generated/guikit_showroom_bare_embedded_assets.cpp")
+    file(GLOB_RECURSE _SHOWROOM_BARE_ASSETS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/*")
+    add_custom_command(
+        OUTPUT "${_SHOWROOM_BARE_ASSET_CPP}"
+        COMMAND "${CMAKE_COMMAND}"
+            "-DASSET_MODE=APP"
+            "-DASSETS_DIR=${CMAKE_CURRENT_SOURCE_DIR}/assets"
+            "-DOUTPUT_FILE=${_SHOWROOM_BARE_ASSET_CPP}"
+            "-DNAMESPACE=guikit::showroom"
+            "-DREGISTER_FUNCTION=RegisterShowroomEmbeddedAssets"
+            -P "${_SHOWROOM_GEN_ASSETS_SCRIPT}"
+        DEPENDS "${_SHOWROOM_GEN_ASSETS_SCRIPT}" ${_SHOWROOM_BARE_ASSETS}
+        COMMENT "Embedding showroom assets for guikit_showroom_bare"
+        VERBATIM
+    )
+    set(_SHOWROOM_BARE_LIBS
+        guikit::guikit
+        guikit::bare
+        guikit::geo
+        guikit::signal
+        guikit::cockpit
+        guikit::diagram
+        guikit::plot
+    )
+    if (TARGET guikit::text)
+        list(APPEND _SHOWROOM_BARE_LIBS guikit::text)
+    endif()
+    guikit_add_bare_app(guikit_showroom_bare
+        OUTPUT_NAME "guikit_showroom_bare"
+        SOURCES
+            ${GUIKIT_SHOWROOM_SOURCES}
+            "${_SHOWROOM_BARE_ASSET_CPP}"
+        INCLUDE_DIRS
+            "${CMAKE_CURRENT_SOURCE_DIR}/src"
+        COMPILE_DEFINITIONS
+            GUIKIT_SHOWROOM_USE_BARE=1
+        LIBRARIES
+            ${_SHOWROOM_BARE_LIBS}
+    )
+endif()
