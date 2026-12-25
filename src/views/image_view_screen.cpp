@@ -137,14 +137,29 @@ struct ImageViewDemoState {
         rgbFloatPixels.resize(keel::as<keel::usize>(kDemoImgW) * kDemoImgH * 3u);
         const keel::f32 cx = kDemoImgW * 0.5f;
         const keel::f32 cy = kDemoImgH * 0.52f;
+        constexpr keel::f32 kInvRingDenom = 1.0f / (2.0f * 42.0f * 42.0f);
+        constexpr keel::f32 kInvOrgDenom  = 1.0f / (2.0f * 36.0f * 36.0f);
+        constexpr keel::f32 kInvCoreDenom = 1.0f / (2.0f * 68.0f * 68.0f);
+
+        keel::StaticArray<keel::f32, 6> ox{};
+        keel::StaticArray<keel::f32, 6> oy{};
+        for (keel::usize k = 0; k < 6u; ++k) {
+            const keel::f32 a = keel::as<keel::f32>(k) * (keel::kTauF / 6.0f);
+            ox[k] = cx + keel::cos(a) * 135.0f;
+            oy[k] = cy + keel::sin(a) * 135.0f;
+        }
 
         for (keel::u32 y = 0; y < kDemoImgH; ++y) {
-            const keel::f32 ny = keel::as<keel::f32>(y) / keel::as<keel::f32>(kDemoImgH - 1);
+            const keel::f32 yf = keel::as<keel::f32>(y);
+            const keel::f32 ny = yf / keel::as<keel::f32>(kDemoImgH - 1);
+            const keel::f32 dy = yf - cy;
+            const keel::f32 dySq = dy * dy;
             for (keel::u32 x = 0; x < kDemoImgW; ++x) {
-                const keel::f32 nx = keel::as<keel::f32>(x) / keel::as<keel::f32>(kDemoImgW - 1);
-                const keel::f32 dx = keel::as<keel::f32>(x) - cx;
-                const keel::f32 dy = keel::as<keel::f32>(y) - cy;
-                const keel::f32 r = keel::hypot(dx, dy);
+                const keel::f32 xf = keel::as<keel::f32>(x);
+                const keel::f32 nx = xf / keel::as<keel::f32>(kDemoImgW - 1);
+                const keel::f32 dx = xf - cx;
+                const keel::f32 rSq = dx * dx + dySq;
+                const keel::f32 r = keel::sqrt(rSq);
                 const keel::f32 ang = keel::atan2(dy, dx);
 
                 // Base background with slight channel offset (ideal for testing per-channel histogram & Auto Balance)
@@ -153,21 +168,28 @@ struct ImageViewDemoState {
                 keel::f32 blue  = 260.0f + 320.0f * (1.0f - 0.5f * (nx + ny));
 
                 // Red Channel: outer filament ring & vascular radial web
-                const keel::f32 ringEnv = keel::exp(-((r - 220.0f) * (r - 220.0f)) / (2.0f * 42.0f * 42.0f));
-                const keel::f32 web = 0.5f + 0.5f * keel::sin(ang * 12.0f + r * 0.045f);
-                red += 2850.0f * ringEnv * (0.35f + 0.65f * web);
-
-                // Green Channel: cellular organelle clusters & top calibration bars
-                for (keel::i32 k = 0; k < 6; ++k) {
-                    const keel::f32 a = keel::as<keel::f32>(k) * (keel::kTauF / 6.0f);
-                    const keel::f32 ox = cx + keel::cos(a) * 135.0f;
-                    const keel::f32 oy = cy + keel::sin(a) * 135.0f;
-                    const keel::f32 od = keel::hypot(keel::as<keel::f32>(x) - ox, keel::as<keel::f32>(y) - oy);
-                    green += 2700.0f * keel::exp(-(od * od) / (2.0f * 36.0f * 36.0f));
+                const keel::f32 ringDiff = r - 220.0f;
+                const keel::f32 ringDiffSq = ringDiff * ringDiff;
+                if (ringDiffSq < 36000.0f) {
+                    const keel::f32 ringEnv = keel::exp(-ringDiffSq * kInvRingDenom);
+                    const keel::f32 web = 0.5f + 0.5f * keel::sin(ang * 12.0f + r * 0.045f);
+                    red += 2850.0f * ringEnv * (0.35f + 0.65f * web);
                 }
 
-                // Blue Channel: bright central core & outer calibration beacons
-                blue += 3300.0f * keel::exp(-(r * r) / (2.0f * 68.0f * 68.0f));
+                // Green Channel: cellular organelle clusters & top calibration bars (cutoff at 4.44 sigma)
+                for (keel::usize k = 0; k < 6u; ++k) {
+                    const keel::f32 dxk = xf - ox[k];
+                    const keel::f32 dyk = yf - oy[k];
+                    const keel::f32 odSq = dxk * dxk + dyk * dyk;
+                    if (odSq < 25600.0f) {
+                        green += 2700.0f * keel::exp(-odSq * kInvOrgDenom);
+                    }
+                }
+
+                // Blue Channel: bright central core & outer calibration beacons (cutoff at 4.41 sigma)
+                if (rSq < 90000.0f) {
+                    blue += 3300.0f * keel::exp(-rSq * kInvCoreDenom);
+                }
 
                 // Top RGB calibration step wedge
                 if (y >= 24 && y <= 84 && x >= 64 && x < 960) {
