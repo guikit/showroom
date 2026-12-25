@@ -43,7 +43,7 @@ ShowroomWindow::ShowroomWindow(bool customHeader)
           .title = "GuiKit Showroom (C++20 Immediate Mode + Native OpenGL ES3)",
 #endif
 #elif defined(GUIKIT_SHOWROOM_USE_BARE) && GUIKIT_SHOWROOM_USE_BARE
-          .title = "GuiKit Showroom (C++20 Bare-Metal Unikernel — keel::bare + guikit::sw)",
+          .title = "GuiKit Showroom (C++20 Bare-Metal Unikernel — keel::bare)",
 #else
           .title = "GuiKit Showroom (C++20 Immediate Mode + SDL3 / ThorVG)",
 #endif
