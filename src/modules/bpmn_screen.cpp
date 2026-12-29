@@ -661,11 +661,11 @@ void RenderBpmnStage(guikit::Context& ui, ShowroomContext&) {
         .autoSpawnTokens = s_bpmn.autoSpawnTokens,
         .simulationSpeed = s_bpmn.simulationSpeed,
         .showSlaHeatmap = s_bpmn.showSlaHeatmap,
-        .tokenSimulationPtr = &s_bpmn.tokenSimulation,
-        .routingModePtr = &s_bpmn.routingMode,
-        .selectedNodeIdPtr = &s_bpmn.selectedNodeId,
-        .selectedEdgeIdPtr = &s_bpmn.selectedEdgeId,
-        .selectedLaneIdPtr = &s_bpmn.selectedLaneId,
+        .tokenSimulationBinding = s_bpmn.tokenSimulation,
+        .routingModeBinding = s_bpmn.routingMode,
+        .selectedNodeIdBinding = s_bpmn.selectedNodeId,
+        .selectedEdgeIdBinding = s_bpmn.selectedEdgeId,
+        .selectedLaneIdBinding = s_bpmn.selectedLaneId,
         .height = guikit::SizeMode::Stretch
     });
 }

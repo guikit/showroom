@@ -658,7 +658,7 @@ void RenderCodeEditorStage(guikit::Context& ui, ShowroomContext& ctx) {
             .diagnostics = s_state.diagnostics,
             .inlineValues = s_state.inlineValues,
             .debugVariables = s_state.debugVariables,
-            .controller = &s_state.editorCtrl,
+            .controller = s_state.editorCtrl,
             .contextMenu = [&](guikit::MenuScope& menu) {
                 if (s_state.executionLine > 0u) {
                     if (menu.Item("Jump to Execution Line")) {

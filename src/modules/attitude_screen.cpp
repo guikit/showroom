@@ -436,7 +436,7 @@ void RenderAttitudeStage(guikit::Context& ui, ShowroomContext& /*ctx*/) {
         .showFmaBar = s_att.showFmaBar,
         .showMouseStickOverlay = s_att.showMouseStickOverlay && (s_att.controlModeIndex <= 1),
         .fieldOfViewPitchDeg = s_att.fovPitchDeg,
-        .fovPitchDegPtr = &s_att.fovPitchDeg,
+        .fovPitchDegBinding = s_att.fovPitchDeg,
         .height = guikit::SizeMode::Stretch
     });
 }
@@ -487,7 +487,7 @@ keel::String GenerateAttitudeCode(const ShowroomContext& /*ctx*/) {
         "    .gLoad                = {:.2f}f,\n"
         "    .showFlightPathVector = {},\n"
         "    .showIlsDiamonds      = {},\n"
-        "    .fovPitchDegPtr       = &fovPitchDeg,\n"
+        "    .fovPitchDegBinding   = fovPitchDeg,\n"
         "    .height               = guikit::SizeMode::Stretch\n"
         "}});\n"
         "if (resp.cursorInsideAdi) {{\n"

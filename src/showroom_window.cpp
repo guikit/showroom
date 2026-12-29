@@ -75,7 +75,7 @@ void ShowroomWindow::ApplyShowroomLocale(keel::usize localeIdx) noexcept {
     const keel::usize clamped = (localeIdx < kCount) ? localeIdx : 0u;
     m_demoCtx.shellLocaleIdx = clamped;
     const auto id = keel::from_underlying<guikit::BuiltinLocale>(clamped);
-    SetLocale(guikit::Locale::FromBuiltin(id, &GetShowroomShellCatalog(id)));
+    SetLocale(guikit::Locale::FromBuiltin(id, GetShowroomShellCatalog(id)));
     m_cachedCodeCategory = NavCategory::DisplayHeading;
     m_cachedCodeExtension = -2;
 }

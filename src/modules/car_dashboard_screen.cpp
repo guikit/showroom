@@ -481,8 +481,8 @@ void RenderCarDashboardStage(guikit::Context& ui, ShowroomContext& /*ctx*/) {
             .laneKeepActive = s_car.ttLaneKeep,
             .blinkPhaseOn = blinkOn
         },
-        .manualGearPtr = &s_car.currentGear,
-        .centerMfdPtr = &s_car.centerMfd,
+        .manualGearBinding = s_car.currentGear,
+        .centerMfdBinding = s_car.centerMfd,
         .height = guikit::SizeMode::Stretch
     });
 }
@@ -526,8 +526,8 @@ keel::String GenerateCarDashboardCode(const ShowroomContext& /*ctx*/) {
         "    .fuelOrSocPct     = {:.0f}f,\n"
         "    .latG             = {:+.2f}f,\n"
         "    .lonG             = {:+.2f}f,\n"
-        "    .manualGearPtr    = &currentGear,\n"
-        "    .centerMfdPtr     = &centerMfd,\n"
+        "    .manualGearBinding = currentGear,\n"
+        "    .centerMfdBinding  = centerMfd,\n"
         "    .height           = guikit::SizeMode::Stretch\n"
         "}});\n",
         kLayoutEnums[keel::as<keel::usize>(keel::clamp(s_car.layoutModeIndex, 0, 2))],

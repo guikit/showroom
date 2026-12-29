@@ -28,9 +28,9 @@ static_assert(guikit::ValidatePluralCatalogParity(locales::kShowroomPluralsEn, l
 
 const guikit::I18nCatalog& GetThemeStudioCatalog(guikit::BuiltinLocale locale) noexcept {
     static const guikit::I18nCatalog s_en(locales::kTsEn);
-    static const guikit::I18nCatalog s_ru(locales::kTsRu, {}, &s_en);
-    static const guikit::I18nCatalog s_de(locales::kTsDe, {}, &s_en);
-    static const guikit::I18nCatalog s_fr(locales::kTsFr, {}, &s_en);
+    static const guikit::I18nCatalog s_ru(locales::kTsRu, {}, s_en);
+    static const guikit::I18nCatalog s_de(locales::kTsDe, {}, s_en);
+    static const guikit::I18nCatalog s_fr(locales::kTsFr, {}, s_en);
 
     switch (locale) {
         case guikit::BuiltinLocale::Russian: return s_ru;
@@ -43,10 +43,10 @@ const guikit::I18nCatalog& GetThemeStudioCatalog(guikit::BuiltinLocale locale) n
 }
 
 const guikit::I18nCatalog& GetShowroomShellCatalog(guikit::BuiltinLocale locale) noexcept {
-    static const guikit::I18nCatalog s_en(locales::kShowroomEn, locales::kShowroomPluralsEn, &GetThemeStudioCatalog(guikit::BuiltinLocale::English));
-    static const guikit::I18nCatalog s_ru(locales::kShowroomRu, locales::kShowroomPluralsRu, &GetThemeStudioCatalog(guikit::BuiltinLocale::Russian));
-    static const guikit::I18nCatalog s_de(locales::kShowroomDe, locales::kShowroomPluralsDe, &GetThemeStudioCatalog(guikit::BuiltinLocale::German));
-    static const guikit::I18nCatalog s_fr(locales::kShowroomFr, locales::kShowroomPluralsFr, &GetThemeStudioCatalog(guikit::BuiltinLocale::French));
+    static const guikit::I18nCatalog s_en(locales::kShowroomEn, locales::kShowroomPluralsEn, GetThemeStudioCatalog(guikit::BuiltinLocale::English));
+    static const guikit::I18nCatalog s_ru(locales::kShowroomRu, locales::kShowroomPluralsRu, GetThemeStudioCatalog(guikit::BuiltinLocale::Russian));
+    static const guikit::I18nCatalog s_de(locales::kShowroomDe, locales::kShowroomPluralsDe, GetThemeStudioCatalog(guikit::BuiltinLocale::German));
+    static const guikit::I18nCatalog s_fr(locales::kShowroomFr, locales::kShowroomPluralsFr, GetThemeStudioCatalog(guikit::BuiltinLocale::French));
 
     switch (locale) {
         case guikit::BuiltinLocale::Russian: return s_ru;

@@ -574,10 +574,10 @@ void RenderSonarStage(guikit::Context& ui, ShowroomContext& /*ctx*/) {
         .showColorbar = s_sonar.showColorbar,
         .showEblVrm = s_sonar.showEblVrm,
         .showHudOverlay = s_sonar.showHudOverlay,
-        .selectedTargetId = &s_sonar.selectedTargetId,
-        .eblBearingDeg = &s_sonar.eblBearingDeg,
-        .vrmRangeMeters = &s_sonar.vrmRangeMeters,
-        .viewRangeZoom = &s_sonar.rangeZoom,
+        .selectedTargetId = s_sonar.selectedTargetId,
+        .eblBearingDeg = s_sonar.eblBearingDeg,
+        .vrmRangeMeters = s_sonar.vrmRangeMeters,
+        .viewRangeZoom = s_sonar.rangeZoom,
         .requestResetView = s_sonar.requestResetView,
         .requestClearPersistence = s_sonar.requestClearPersistence,
         .height = guikit::SizeMode::Stretch
@@ -622,9 +622,9 @@ keel::String GenerateSonarCode(const ShowroomContext& /*ctx*/) {
         "        .startBearingDeg  = {:.1f}f,\n"
         "        .endBearingDeg    = {:.1f}f\n"
         "    }},\n"
-        "    .selectedTargetId = &selectedTargetId,\n"
-        "    .eblBearingDeg    = &eblBearingDeg,\n"
-        "    .vrmRangeMeters   = &vrmRangeMeters,\n"
+        "    .selectedTargetId = selectedTargetId,\n"
+        "    .eblBearingDeg    = eblBearingDeg,\n"
+        "    .vrmRangeMeters   = vrmRangeMeters,\n"
         "    .height           = guikit::SizeMode::Stretch\n"
         "}});\n"
         "if (resp.guardZoneAlarm) {{\n"

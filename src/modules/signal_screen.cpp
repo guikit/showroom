@@ -522,11 +522,11 @@ void RenderSignalStage(guikit::Context& ui, ShowroomContext&) {
         .showGrid = s_sig.showGrid,
         .showRms = s_sig.showRms,
         .showCrosshair = s_sig.showCrosshair,
-        .splitRatioBinding = &s_sig.splitRatio,
-        .waveformGainBinding = &s_sig.waveformGain,
-        .playheadTimeSec = &s_sig.playheadSec,
-        .selection = &s_sig.selection,
-        .markers = &s_sig.markers,
+        .splitRatioBinding = s_sig.splitRatio,
+        .waveformGainBinding = s_sig.waveformGain,
+        .playheadTimeSec = s_sig.playheadSec,
+        .selection = s_sig.selection,
+        .markers = s_sig.markers,
         .requestViewStartSec = s_sig.requestViewStartSec,
         .requestViewEndSec = s_sig.requestViewEndSec,
         .requestFreqRangeHz = s_sig.requestFreqRangeHz,
@@ -574,10 +574,10 @@ keel::String GenerateSignalCode(const ShowroomContext&) {
         "    .showFrequencyRuler = {},\n"
         "    .showColorbar = {},\n"
         "    .showRms = {},\n"
-        "    .splitRatioBinding = &splitRatio,\n"
-        "    .playheadTimeSec = &playheadSec,\n"
-        "    .selection = &selection,\n"
-        "    .markers = &cueMarkers,\n"
+        "    .splitRatioBinding = splitRatio,\n"
+        "    .playheadTimeSec = playheadSec,\n"
+        "    .selection = selection,\n"
+        "    .markers = cueMarkers,\n"
         "    .height = guikit::SizeMode::Stretch\n"
         "}});\n",
         s_sig.sampleRate,

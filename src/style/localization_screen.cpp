@@ -618,7 +618,7 @@ void RenderLocalizationStage(guikit::Context& ui, ShowroomContext& ctx) {
                             const keel::usize idx = rowIdx * 2u + colIdx;
                             auto cardIdScope = ui.IdScope(keel::as<keel::u64>(idx + 500u));
                             const guikit::BuiltinLocale bLoc = kAllLocales[idx];
-                            const guikit::Locale subLocale = guikit::Locale::FromBuiltin(bLoc, &GetShowroomShellCatalog(bLoc));
+                            const guikit::Locale subLocale = guikit::Locale::FromBuiltin(bLoc, GetShowroomShellCatalog(bLoc));
 
                             if (auto subZone = ui.Zone({.locale = subLocale})) {
                                 if (auto zCard = guikit::Card(ui, {
@@ -708,7 +708,7 @@ void RenderLocalizationStage(guikit::Context& ui, ShowroomContext& ctx) {
                     }
 
                     guikit::Locale runtimeLoc = ui.GetLocale();
-                    runtimeLoc.catalog = &ctx.i18nRuntimeCatalog;
+                    runtimeLoc.catalog = ctx.i18nRuntimeCatalog;
                     if (auto jsonZone = ui.Zone({.locale = runtimeLoc})) {
                         if (auto outBox = guikit::Box(ui, {
                             .gap = 8.0f,
@@ -778,7 +778,7 @@ guikit::Text(ui, ui.FormatNumber(amount, {}));
 if (auto engZone = ui.Zone({{.numberFormat = guikit::NumberFormat{{.decimalSeparator = '.', .groupSeparator = ' '}}}})) {{
     guikit::SpinBox(ui, amount, {{.step = 12.5}});
 }}
-if (auto subZone = ui.Zone(guikit::Locale::German(&appCatalog))) {{
+if (auto subZone = ui.Zone(guikit::Locale::German(appCatalog))) {{
     guikit::DatePicker(ui, date);
 }}
 )",

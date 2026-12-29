@@ -634,9 +634,9 @@ void RenderWaterfallStage(guikit::Context& ui, ShowroomContext& /*ctx*/) {
         .showColorbar = s_wf.showColorbar,
         .showHudOverlay = s_wf.showHudOverlay,
         .showGrid = s_wf.showGrid,
-        .selectedTrackId = &s_wf.selectedTrackId,
-        .harmonicFundamentalX = &s_wf.harmonicFundamentalX,
-        .thresholdGateDbPtr = &s_wf.thresholdGateDb,
+        .selectedTrackId = s_wf.selectedTrackId,
+        .harmonicFundamentalX = s_wf.harmonicFundamentalX,
+        .thresholdGateDbBinding = s_wf.thresholdGateDb,
         .requestResetZoom = s_wf.requestResetZoom,
         .requestResetPeakHold = s_wf.requestResetPeakHold,
         .requestClearHistory = s_wf.requestClearHistory,
@@ -685,8 +685,8 @@ keel::String GenerateWaterfallCode(const ShowroomContext& /*ctx*/) {
         "    .showAverageTrace   = {},\n"
         "    .showTracks         = {},\n"
         "    .showHarmonicComb   = {},\n"
-        "    .selectedTrackId    = &selectedTrackId,\n"
-        "    .thresholdGateDbPtr = &thresholdGateDb,\n"
+        "    .selectedTrackId        = selectedTrackId,\n"
+        "    .thresholdGateDbBinding = thresholdGateDb,\n"
         "    .height             = guikit::SizeMode::Stretch\n"
         "}});\n",
         kModeEnums[keel::as<keel::usize>(keel::clamp(s_wf.modeIndex, 0, 1))],
