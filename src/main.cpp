@@ -115,5 +115,16 @@ int main(int argc, char* argv[]) {
         .releaseBuffers = &guikit::showroom::ReleasePlotDemoBuffers
     });
 
+    showroom.RegisterExtension({
+        .navLabel = "Data Inspector",
+        .title = "Data Inspector — MAT / HDF5 / Signal / Image / DICOM",
+        .icon = guikit::Icon::Table(),
+        .isGpuScene = false,
+        .renderInspector = &guikit::showroom::RenderDataInspectorInspector,
+        .renderStage = &guikit::showroom::RenderDataInspectorStage,
+        .generateCode = &guikit::showroom::GenerateDataInspectorCode,
+        .releaseBuffers = &guikit::showroom::ReleaseDataInspectorDemoBuffers
+    });
+
     return showroom.Run();
 }

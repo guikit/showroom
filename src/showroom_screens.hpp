@@ -41,4 +41,9 @@ void RenderPlotStage(guikit::Context& ui, ShowroomContext& ctx);
 keel::String GeneratePlotCode(const ShowroomContext& ctx);
 void ReleasePlotDemoBuffers() noexcept;
 
+void RenderDataInspectorInspector(guikit::Context& ui, ShowroomContext& ctx);
+void RenderDataInspectorStage(guikit::Context& ui, ShowroomContext& ctx);
+keel::String GenerateDataInspectorCode(const ShowroomContext& ctx);
+void ReleaseDataInspectorDemoBuffers() noexcept;
+
 } // namespace guikit::showroom
