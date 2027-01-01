@@ -14,7 +14,6 @@ struct DataInspectorDemoState {
     bool initialized = false;
     keel::usize presetIdx = 0u;
     keel::usize editModeIdx = 1u; // ReadOnlyToggleable
-    bool showTitleBar = true;
     bool usingDiskFile = false;
     keel::String diskFilePath{};
 
@@ -629,13 +628,6 @@ void RenderDataInspectorInspector(guikit::Context& ui, ShowroomContext&) {
     }
 
     if (auto el = guikit::Element(ui, {
-            .label = "Show Inspector Title Bar",
-            .description = "Format badge, title, dimensions & host actions header"
-        })) {
-        guikit::Switch(ui, s_insp.showTitleBar);
-    }
-
-    if (auto el = guikit::Element(ui, {
             .label = "Modal Overlay Preview",
             .description = "Launch InspectorModal (ModalRole::Window, 82% <-> 100%)"
         })) {
@@ -655,7 +647,6 @@ void RenderDataInspectorStage(guikit::Context& ui, ShowroomContext&) {
     EnsureDataInspectorInitialized();
 
     DataInspectorOptions opts{};
-    opts.showTitleBar = s_insp.showTitleBar;
     opts.editMode = SelectedEditMode();
     opts.width = guikit::SizeMode::Stretch;
     opts.height = guikit::SizeMode::Stretch;
@@ -679,12 +670,10 @@ keel::String GenerateDataInspectorCode(const ShowroomContext&) {
             "inspector.OpenTarget(\"{}\");\n\n"
             "// Inside OnRender(guikit::Context& ui):\n"
             "inspector.Render(ui, fileSource, {{\n"
-            "    .showTitleBar = {},\n"
             "    .width = guikit::SizeMode::Stretch,\n"
             "    .height = guikit::SizeMode::Stretch\n"
             "}});\n",
-            target,
-            s_insp.showTitleBar ? "true" : "false"
+            target
         );
     }
 
@@ -696,12 +685,10 @@ keel::String GenerateDataInspectorCode(const ShowroomContext&) {
         "inspector.OpenTarget(\"{}\");\n\n"
         "// Inside OnRender(guikit::Context& ui):\n"
         "inspector.Render(ui, memSource, {{\n"
-        "    .showTitleBar = {},\n"
         "    .width = guikit::SizeMode::Stretch,\n"
         "    .height = guikit::SizeMode::Stretch\n"
         "}});\n",
-        target,
-        s_insp.showTitleBar ? "true" : "false"
+        target
     );
 }
 
