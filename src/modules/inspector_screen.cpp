@@ -13,33 +13,54 @@ using namespace guikit::inspector;
 struct DataInspectorDemoState {
     bool initialized = false;
     keel::usize presetIdx = 0u;
+    keel::usize editModeIdx = 1u; // ReadOnlyToggleable
     bool showTitleBar = true;
     bool usingDiskFile = false;
     keel::String diskFilePath{};
 
     InMemoryInspectSource memSource{};
     FileInspectSource fileSource{true};
-    InspectorView stageView{};
-    InspectorModal modalView{};
+    DataInspector stageInspector{};
+    InspectorModal modalInspector{};
 
-    static constexpr keel::StaticArray<keel::StringRef, 5> presetNames = {
-        "1. Scientific Container (HDF5 / MAT Hierarchy)",
+    static constexpr keel::StaticArray<keel::StringRef, 9> presetNames = {
+        "1. Scientific Container (HDF5 / MAT / Archive Tree)",
         "2. 3D Numeric Tensor (24x16x4 Wavefield + Heatmap)",
         "3. Stereo Audio Stream (48 kHz Waveform + STFT)",
         "4. Multi-Page Optical Image (3-Page RGB Interferogram)",
-        "5. 3D Clinical CT DICOM Phantom (12 Axial Slices, HU + Tags)"
+        "5. 3D Clinical CT DICOM Phantom (12 Axial Slices, HU + Tags)",
+        "6. MATLAB Figure (.fig 2D Bode + 3D Surface Subplots)",
+        "7. Markdown Specification (Preview / Live Split / Tasks)",
+        "8. C++20 DSP Kernel Source (Syntax Editor + Undo/Find)",
+        "9. Binary Firmware Packet (64-bit Hex + Data Interpreter)"
     };
 
-    static constexpr keel::StaticArray<keel::StringRef, 5> presetUris = {
+    static constexpr keel::StaticArray<keel::StringRef, 9> presetUris = {
         "demo://experiment_042.h5",
         "demo://wavefield_3d",
         "demo://stereo_chirp.wav",
         "demo://interferogram.tiff",
-        "demo://thorax_phantom.dcm"
+        "demo://thorax_phantom.dcm",
+        "demo://bode_and_peaks.fig",
+        "demo://architecture_notes.md",
+        "demo://biquad_kernel.cpp",
+        "demo://telemetry_packet.bin"
+    };
+
+    static constexpr keel::StaticArray<keel::StringRef, 3> editModeLabels = {
+        "Read-Only (Strict)",
+        "Read-Only (Unlockable)",
+        "Editable Immediately"
     };
 };
 
 DataInspectorDemoState s_insp{};
+
+InspectorEditMode SelectedEditMode() noexcept {
+    if (s_insp.editModeIdx == 0u) return InspectorEditMode::ReadOnly;
+    if (s_insp.editModeIdx == 2u) return InspectorEditMode::Editable;
+    return InspectorEditMode::ReadOnlyToggleable;
+}
 
 void PopulateSyntheticShowcase(InMemoryInspectSource& src) {
     src.Clear();
@@ -167,23 +188,20 @@ void PopulateSyntheticShowcase(InMemoryInspectSource& src) {
             for (keel::u32 x = 0u; x < kCtW; ++x) {
                 const keel::f32 nx = (keel::as<keel::f32>(x) - 63.5f) / (52.0f * bodyScale);
                 const keel::f32 ny = (keel::as<keel::f32>(y) - 63.5f) / (38.0f * bodyScale);
-                keel::f32 hu = -1000.0f; // Surrounding air
+                keel::f32 hu = -1000.0f;
                 if (nx * nx + ny * ny <= 1.0f) {
-                    hu = 42.0f; // Soft tissue / mediastinum (+42 HU)
-                    // Left & right lung parenchyma (-680 HU)
+                    hu = 42.0f;
                     const keel::f32 lx = (nx + 0.44f) / 0.36f;
                     const keel::f32 rx = (nx - 0.44f) / 0.36f;
                     const keel::f32 ly = (ny + 0.04f) / 0.58f;
                     if (lx * lx + ly * ly <= 1.0f || rx * rx + ly * ly <= 1.0f) {
                         hu = -680.0f + 75.0f * keel::sin(14.0f * nx) * keel::cos(14.0f * ny);
                     }
-                    // Contrast aorta (+240 HU)
                     const keel::f32 ax = (nx + 0.06f) / 0.11f;
                     const keel::f32 ay = (ny - 0.10f) / 0.14f;
                     if (ax * ax + ay * ay <= 1.0f) {
                         hu = 240.0f;
                     }
-                    // Vertebral spine cortical bone (+1120 HU)
                     const keel::f32 sx = nx / 0.16f;
                     const keel::f32 sy = (ny - 0.56f) / 0.18f;
                     if (sx * sx + sy * sy <= 1.0f) {
@@ -240,17 +258,17 @@ void PopulateSyntheticShowcase(InMemoryInspectSource& src) {
         dcmTags[idx].vrText = keel::String::from(vr);
         dcmTags[idx].valueText = keel::String::from(val);
     };
-    setTag(0u,  "(0008,0060)", "Modality",                  "CS", "CT");
-    setTag(1u,  "(0008,1030)", "StudyDescription",          "LO", "Contrast Thorax Helical CT");
-    setTag(2u,  "(0008,103E)", "SeriesDescription",         "LO", "Thorax 1.5mm Axial HU");
-    setTag(3u,  "(0010,0010)", "PatientName",               "PN", "PHANTOM^THORAX");
-    setTag(4u,  "(0010,0020)", "PatientID",                 "LO", "AGY-CT-2026");
-    setTag(5u,  "(0018,0050)", "SliceThickness",            "DS", "1.50");
-    setTag(6u,  "(0028,0010)", "Rows",                      "US", "128");
-    setTag(7u,  "(0028,0011)", "Columns",                   "US", "128");
-    setTag(8u,  "(0028,0030)", "PixelSpacing",              "DS", "0.72\\0.72");
-    setTag(9u,  "(0028,1050)", "WindowCenter",              "DS", "40");
-    setTag(10u, "(0028,1051)", "WindowWidth",               "DS", "400");
+    setTag(0u,  "(0008,0060)", "Modality",          "CS", "CT");
+    setTag(1u,  "(0008,1030)", "StudyDescription",  "LO", "Contrast Thorax Helical CT");
+    setTag(2u,  "(0008,103E)", "SeriesDescription", "LO", "Thorax 1.5mm Axial HU");
+    setTag(3u,  "(0010,0010)", "PatientName",       "PN", "PHANTOM^THORAX");
+    setTag(4u,  "(0010,0020)", "PatientID",         "LO", "AGY-CT-2026");
+    setTag(5u,  "(0018,0050)", "SliceThickness",    "DS", "1.50");
+    setTag(6u,  "(0028,0010)", "Rows",              "US", "128");
+    setTag(7u,  "(0028,0011)", "Columns",           "US", "128");
+    setTag(8u,  "(0028,0030)", "PixelSpacing",      "DS", "0.72\\0.72");
+    setTag(9u,  "(0028,1050)", "WindowCenter",      "DS", "40");
+    setTag(10u, "(0028,1051)", "WindowWidth",       "DS", "400");
 
     src.PutDicomVolumeF32(
         "demo://thorax_phantom.dcm",
@@ -261,7 +279,153 @@ void PopulateSyntheticShowcase(InMemoryInspectSource& src) {
     );
 
     // -------------------------------------------------------------------------
-    // 5. Hierarchical Scientific Container (HDF5 / MAT Root with nested items)
+    // 5. MATLAB .fig Scientific Multi-Subplot Figure (2D Bode + 3D Peaks Surface)
+    // -------------------------------------------------------------------------
+    {
+        guikit::plot::FigureDocument fig{};
+        fig.figNumber = 1;
+        fig.name = keel::String::from("Resonant Filter & 3D Wavefront");
+        fig.displayTitle = fig.name.clone();
+
+        guikit::plot::AxesDocument& ax1 = fig.AddSubplot(1, 2, 1, "2nd-Order Resonant Magnitude");
+        ax1.xLabel = keel::String::from("Frequency (Hz)");
+        ax1.yLabel = keel::String::from("Gain (dB)");
+        ax1.xLog = true;
+        ax1.SetGrid(true, true);
+        ax1.legendVisible = true;
+
+        keel::Array<keel::f64> freqs{};
+        keel::Array<keel::f64> gainQ4{};
+        keel::Array<keel::f64> gainQ1{};
+        for (keel::usize i = 0u; i < 96u; ++i) {
+            const keel::f64 f = 10.0 * keel::pow(10.0, 3.0 * keel::as<keel::f64>(i) / 95.0);
+            const keel::f64 u = f / 420.0;
+            const keel::f64 h4 = 1.0 / keel::sqrt((1.0 - u * u) * (1.0 - u * u) + (u / 4.0) * (u / 4.0));
+            const keel::f64 h1 = 1.0 / keel::sqrt((1.0 - u * u) * (1.0 - u * u) + (u / 0.85) * (u / 0.85));
+            freqs.push_back(f);
+            gainQ4.push_back(20.0 * keel::log10(h4));
+            gainQ1.push_back(20.0 * keel::log10(h1));
+        }
+        ax1.AddLine("Q = 4.0 (Underdamped)", freqs.as_ref(), gainQ4.as_ref());
+        ax1.AddLine("Q = 0.85 (Butterworth)", freqs.as_ref(), gainQ1.as_ref());
+
+        guikit::plot::AxesDocument& ax2 = fig.AddSubplot(1, 2, 2, "3D Standing Wave Surface");
+        ax2.xLabel = keel::String::from("X (mm)");
+        ax2.yLabel = keel::String::from("Y (mm)");
+        ax2.zLabel = keel::String::from("Amplitude");
+        ax2.SetView3D(-38.0, 28.0);
+        ax2.SetGrid(true);
+        ax2.colorbarVisible = true;
+
+        constexpr keel::u32 kN = 25u;
+        keel::Array<keel::f64> gx{};
+        keel::Array<keel::f64> gy{};
+        keel::Array<keel::f64> gz{};
+        for (keel::u32 i = 0u; i < kN; ++i) {
+            const keel::f64 coord = -3.0 + 6.0 * keel::as<keel::f64>(i) / keel::as<keel::f64>(kN - 1u);
+            gx.push_back(coord);
+            gy.push_back(coord);
+        }
+        gz.resize(kN * kN);
+        for (keel::u32 r = 0u; r < kN; ++r) {
+            for (keel::u32 c = 0u; c < kN; ++c) {
+                const keel::f64 x = gx[c];
+                const keel::f64 y = gy[r];
+                const keel::f64 rad = keel::sqrt(x * x + y * y) + 1.0e-6;
+                gz[r * kN + c] = keel::sin(rad * 2.2) / (0.65 + 0.35 * rad);
+            }
+        }
+        ax2.AddSurface(gx.as_ref(), gy.as_ref(), gz.as_ref(), kN, kN);
+        fig.CaptureBaselineIfNeeded();
+
+        InspectAttribute figAttrs[2]{};
+        figAttrs[0].key = keel::String::from("FigureSchema");
+        figAttrs[0].valueText = keel::String::from("MATLAB HG1 / HG2 Compatible");
+        figAttrs[1].key = keel::String::from("Codec");
+        figAttrs[1].valueText = keel::String::from("keel::figfile + guikit::plot");
+        src.PutFigure(
+            "demo://bode_and_peaks.fig",
+            {},
+            "bode_and_peaks.fig",
+            fig,
+            "FIG",
+            keel::ArrayRef<InspectAttribute>(figAttrs, 2u)
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Rich Markdown Document (`MarkdownInspector` Preview / Split / Source)
+    // -------------------------------------------------------------------------
+    const keel::StringRef mdDoc =
+        "# GuiKit Universal Data Inspector\n\n"
+        "> [!TIP]\n"
+        "> Switch between **Preview**, **Split**, and **Source** in the toolbar above — edits and task checkboxes synchronize live with `TextInspector`!\n\n"
+        "## Supported Domain Inspectors\n\n"
+        "| Inspector | Formats | Core Engine |\n"
+        "| :--- | :--- | :--- |\n"
+        "| `ContainerInspector` | `.zip`, `.tar*`, `.7z`, `.json`, `.xml`, `.mat`, `.h5` | `keel::archive`, `keel::json`, `keel::xml` |\n"
+        "| `FigureInspector` | `.fig` (`hgS_070000` & `hgM_070000` MCOS) | `keel::figfile` + `guikit::plot` |\n"
+        "| `MarkdownInspector` | `.md`, `.markdown` | `guikit::Markdown` + `TextDocument` |\n"
+        "| `TextInspector` | `.cpp`, `.m`, `.py`, `.json`, `.xml`, `.log` | `guikit::CodeEditor` + `keel/encoding.h` |\n"
+        "| `HexInspector` | Any binary / firmware / executable | Virtualized `QueryByteWindow` |\n\n"
+        "## Verification Checklist\n\n"
+        "- [x] Zero-STL freestanding headers across `keelcpp` and `guikit`\n"
+        "- [x] Recursive in-memory drill-in inside `.zip`, `.tar.gz`, and `.7z`\n"
+        "- [ ] Try toggling this checkbox in **Editing** or **Split** mode!\n\n"
+        "```cpp\n"
+        "guikit::inspector::FileInspectSource source(/*asyncWorker=*/true);\n"
+        "guikit::inspector::DataInspector inspector;\n"
+        "inspector.OpenTarget(\"experiment_bundle.7z\");\n"
+        "```\n";
+    src.PutMarkdown("demo://architecture_notes.md", {}, "architecture_notes.md", mdDoc, true);
+
+    // -------------------------------------------------------------------------
+    // 7. C++20 DSP Source Code (`TextInspector`)
+    // -------------------------------------------------------------------------
+    const keel::StringRef cppDoc =
+        "#pragma once\n"
+        "#include \"keel/core.h\"\n"
+        "#include \"keel/ref.h\"\n\n"
+        "namespace dsp {\n\n"
+        "struct BiquadCoeffs {\n"
+        "    keel::f32 b0 = 1.0f, b1 = 0.0f, b2 = 0.0f;\n"
+        "    keel::f32 a1 = 0.0f, a2 = 0.0f;\n"
+        "};\n\n"
+        "/// Transposed Direct-Form II biquad cascade stage.\n"
+        "inline void ProcessBiquad(\n"
+        "    const BiquadCoeffs& c,\n"
+        "    keel::MutArrayRef<keel::f32> samples,\n"
+        "    keel::f32& z1,\n"
+        "    keel::f32& z2\n"
+        ") noexcept {\n"
+        "    for (keel::usize i = 0u; i < samples.size(); ++i) {\n"
+        "        const keel::f32 x = samples[i];\n"
+        "        const keel::f32 y = c.b0 * x + z1;\n"
+        "        z1 = c.b1 * x - c.a1 * y + z2;\n"
+        "        z2 = c.b2 * x - c.a2 * y;\n"
+        "        samples[i] = y;\n"
+        "    }\n"
+        "}\n\n"
+        "} // namespace dsp\n";
+    src.PutText("demo://biquad_kernel.cpp", {}, "biquad_kernel.cpp", cppDoc, true, "cpp", "CPP");
+
+    // -------------------------------------------------------------------------
+    // 8. Binary Telemetry / Firmware Packet (`HexInspector`)
+    // -------------------------------------------------------------------------
+    keel::Array<keel::u8> packet{};
+    packet.reserve(512u);
+    const keel::StringRef magicHdr = "KEELPKT\0v2.4-telemetry-frame\0";
+    for (keel::usize i = 0u; i < magicHdr.size(); ++i) {
+        packet.push_back(keel::as<keel::u8>(magicHdr[i]));
+    }
+    while (packet.size() < 512u) {
+        const keel::usize idx = packet.size();
+        packet.push_back(keel::as<keel::u8>((idx * 37u + (idx >> 3u) * 13u) & 0xFFu));
+    }
+    src.PutBytes("demo://telemetry_packet.bin", {}, "telemetry_packet.bin", packet.as_ref(), "BIN");
+
+    // -------------------------------------------------------------------------
+    // 9. Hierarchical Scientific Container (HDF5 / MAT Root with nested items)
     // -------------------------------------------------------------------------
     const keel::StringRef h5Uri = "demo://experiment_042.h5";
     InspectStep stepWave[1]{};
@@ -290,6 +454,16 @@ void PopulateSyntheticShowcase(InMemoryInspectSource& src) {
         keel::ArrayRef<InspectAttribute>(wavAttrs, 3u)
     );
 
+    InspectStep stepNotes[1]{};
+    stepNotes[0].name = keel::String::from("README.md");
+    src.PutMarkdown(
+        h5Uri,
+        keel::ArrayRef<InspectStep>(stepNotes, 1u),
+        "README.md",
+        mdDoc,
+        true
+    );
+
     InspectStep stepTable[1]{};
     stepTable[0].name = keel::String::from("calibration_log");
     InspectTableColumn tCols[4]{};
@@ -302,12 +476,12 @@ void PopulateSyntheticShowcase(InMemoryInspectSource& src) {
     tCols[3].name = keel::String::from("Status");
     tCols[3].typeLabel = keel::String::from("string");
     keel::Array<keel::String> tCells{};
-    const char* rawRows[4][4] = {
+    const keel::StaticArray<keel::StaticArray<keel::StringRef, 4>, 4> rawRows{{
         {"HYD-01", "+3.20", "21.4", "OK"},
         {"HYD-02", "+3.18", "21.6", "OK"},
         {"ACC-01", "-0.45", "24.1", "WARN"},
         {"OPT-01", "+0.00", "19.8", "OK"}
-    };
+    }};
     for (keel::usize r = 0u; r < 4u; ++r) {
         for (keel::usize c = 0u; c < 4u; ++c) {
             tCells.push_back(keel::String::from(rawRows[r][c]));
@@ -322,7 +496,7 @@ void PopulateSyntheticShowcase(InMemoryInspectSource& src) {
         tCells.as_ref()
     );
 
-    InspectChildItem rootItems[3]{};
+    InspectChildItem rootItems[4]{};
     rootItems[0].name = keel::String::from("wavefield_3d");
     rootItems[0].step = stepWave[0].Clone();
     rootItems[0].kind = InspectNodeKind::Tensor;
@@ -350,23 +524,32 @@ void PopulateSyntheticShowcase(InMemoryInspectSource& src) {
     rootItems[2].byteSize = 512ULL;
     rootItems[2].preview = keel::String::from("SensorID, GainDb, TempC, Status");
 
+    rootItems[3].name = keel::String::from("README.md");
+    rootItems[3].step = stepNotes[0].Clone();
+    rootItems[3].kind = InspectNodeKind::Markdown;
+    rootItems[3].dtype = InspectDType::String;
+    rootItems[3].typeLabel = keel::String::from("markdown");
+    rootItems[3].dimsLabel = keel::String::from("UTF-8");
+    rootItems[3].byteSize = keel::as<keel::u64>(mdDoc.size());
+    rootItems[3].preview = keel::String::from("Experiment notes & checklist");
+
     InspectAttribute rootAttrs[3]{};
     rootAttrs[0].key = keel::String::from("ExperimentID");
     rootAttrs[0].vrText = keel::String::from("string");
-    rootAttrs[0].valueText = keel::String::from("EXP-2026-042");
+    rootAttrs[0].valueText = keel::String::from("EXP-2027-042");
     rootAttrs[1].key = keel::String::from("Facility");
     rootAttrs[1].vrText = keel::String::from("string");
     rootAttrs[1].valueText = keel::String::from("Acoustic & Tomography Lab");
     rootAttrs[2].key = keel::String::from("SchemaVersion");
     rootAttrs[2].vrText = keel::String::from("uint32");
-    rootAttrs[2].valueText = keel::String::from("2");
+    rootAttrs[2].valueText = keel::String::from("3");
 
     src.PutContainer(
         h5Uri,
         {},
         "experiment_042.h5",
         "HDF5",
-        keel::ArrayRef<InspectChildItem>(rootItems, 3u),
+        keel::ArrayRef<InspectChildItem>(rootItems, 4u),
         keel::ArrayRef<InspectAttribute>(rootAttrs, 3u)
     );
 }
@@ -377,7 +560,7 @@ void EnsureDataInspectorInitialized() {
     }
     s_insp.initialized = true;
     PopulateSyntheticShowcase(s_insp.memSource);
-    s_insp.stageView.OpenTarget(DataInspectorDemoState::presetUris[s_insp.presetIdx]);
+    s_insp.stageInspector.OpenTarget(DataInspectorDemoState::presetUris[s_insp.presetIdx]);
 }
 
 IInspectSource& ActiveSource() noexcept {
@@ -394,19 +577,19 @@ void RenderDataInspectorInspector(guikit::Context& ui, ShowroomContext&) {
 
     if (auto el = guikit::Element(ui, {
             .label = "Synthetic Dataset Preset",
-            .description = "Zero-I/O InMemoryInspectSource showcase datasets"
+            .description = "Zero-I/O InMemoryInspectSource showcase across all 9 domain inspectors"
         })) {
         if (guikit::Select(ui, s_insp.presetIdx, DataInspectorDemoState::presetNames, {
                 .prefix = guikit::Icon::Table()
             }).changed) {
             s_insp.usingDiskFile = false;
-            s_insp.stageView.OpenTarget(DataInspectorDemoState::presetUris[s_insp.presetIdx]);
+            s_insp.stageInspector.OpenTarget(DataInspectorDemoState::presetUris[s_insp.presetIdx]);
         }
     }
 
     if (auto el = guikit::Element(ui, {
             .label = "Inspect Local File (keelcpp/*)",
-            .description = "Open real .mat, .h5, .wav, .flac, .png, .tiff, .dcm, .csv, .xlsx"
+            .description = "Open .fig, .mat, .h5, .zip/.tar*/.7z, .json/.xml, .md, code, media, DICOM, or binary"
         })) {
         if (guikit::Button(ui, "Open Disk File...", {
                 .icon = guikit::Icon::Folder(),
@@ -414,21 +597,35 @@ void RenderDataInspectorInspector(guikit::Context& ui, ShowroomContext&) {
                 .style = guikit::ButtonStyle::Soft,
                 .variant = guikit::UiVariant::Primary
             }).clicked) {
-            guikit::FileDialogFilter filters[1] = {
-                {.name = "Inspectable Data & Media", .pattern = "*.mat;*.h5;*.hdf5;*.nde;*.wav;*.flac;*.mp3;*.aiff;*.caf;*.png;*.jpg;*.jpeg;*.webp;*.tif;*.tiff;*.bmp;*.dcm;*.dicom;*.csv;*.tsv;*.xls;*.xlsx"}
+            guikit::FileDialogFilter filters[2] = {
+                {
+                    .name = "Data, Archives, Figures, Media & Docs",
+                    .pattern = "*.fig;*.mat;*.h5;*.hdf5;*.nde;*.zip;*.tar;*.tgz;*.7z;*.gz;*.lz4;*.xz;*.json;*.xml;*.md;*.csv;*.tsv;*.xls;*.xlsx;*.wav;*.flac;*.mp3;*.aiff;*.caf;*.png;*.jpg;*.jpeg;*.webp;*.tif;*.tiff;*.bmp;*.dcm;*.dicom"
+                },
+                {
+                    .name = "All Files (Universal Text / Hex)",
+                    .pattern = "*.*"
+                }
             };
             guikit::FileDialogOptions dlg{};
             dlg.kind = guikit::FileDialogKind::OpenFile;
-            dlg.title = "Inspect File with guikit::inspector";
-            dlg.filters = keel::ArrayRef<guikit::FileDialogFilter>(filters, 1u);
+            dlg.title = "Inspect File with guikit::inspector::DataInspector";
+            dlg.filters = keel::ArrayRef<guikit::FileDialogFilter>(filters, 2u);
             guikit::ShowFileDialogAsync(ui, dlg, [](guikit::FileDialogResult res) {
                 if (res.accepted && !res.paths.empty()) {
                     s_insp.diskFilePath = res.paths[0].clone();
                     s_insp.usingDiskFile = true;
-                    s_insp.stageView.OpenTarget(s_insp.diskFilePath.as_ref());
+                    s_insp.stageInspector.OpenTarget(s_insp.diskFilePath.as_ref());
                 }
             });
         }
+    }
+
+    if (auto el = guikit::Element(ui, {
+            .label = "Text / Markdown Edit Policy",
+            .description = "Controls Read-Only vs Unlockable vs Editable sessions"
+        })) {
+        guikit::Select(ui, s_insp.editModeIdx, DataInspectorDemoState::editModeLabels);
     }
 
     if (auto el = guikit::Element(ui, {
@@ -449,7 +646,7 @@ void RenderDataInspectorInspector(guikit::Context& ui, ShowroomContext&) {
             const keel::StringRef target = s_insp.usingDiskFile
                 ? s_insp.diskFilePath.as_ref()
                 : DataInspectorDemoState::presetUris[s_insp.presetIdx];
-            s_insp.modalView.Open(target);
+            s_insp.modalInspector.Open(target, {}, SelectedEditMode());
         }
     }
 }
@@ -457,13 +654,14 @@ void RenderDataInspectorInspector(guikit::Context& ui, ShowroomContext&) {
 void RenderDataInspectorStage(guikit::Context& ui, ShowroomContext&) {
     EnsureDataInspectorInitialized();
 
-    InspectorViewOptions opts{};
+    DataInspectorOptions opts{};
     opts.showTitleBar = s_insp.showTitleBar;
+    opts.editMode = SelectedEditMode();
     opts.width = guikit::SizeMode::Stretch;
     opts.height = guikit::SizeMode::Stretch;
 
-    s_insp.stageView.Render(ui, ActiveSource(), opts);
-    s_insp.modalView.Render(ui, ActiveSource());
+    s_insp.stageInspector.Render(ui, ActiveSource(), opts);
+    s_insp.modalInspector.Render(ui, ActiveSource());
 }
 
 keel::String GenerateDataInspectorCode(const ShowroomContext&) {
@@ -474,9 +672,10 @@ keel::String GenerateDataInspectorCode(const ShowroomContext&) {
     if (s_insp.usingDiskFile) {
         return keel::format(
             "#include \"guikit/inspector.hpp\"\n\n"
-            "// Async non-blocking keelcpp-backed file inspector (.mat/.h5/.wav/.png/.tiff/.dcm/.csv/.xlsx)\n"
+            "// Universal non-blocking keelcpp-backed file inspector\n"
+            "// (.fig/.mat/.h5/.zip/.tar*/.7z/.json/.xml/.md/.csv/.xlsx/.wav/.png/.dcm + Text & Hex)\n"
             "guikit::inspector::FileInspectSource fileSource(/*asyncWorker=*/true);\n"
-            "guikit::inspector::InspectorView inspector;\n"
+            "guikit::inspector::DataInspector inspector;\n"
             "inspector.OpenTarget(\"{}\");\n\n"
             "// Inside OnRender(guikit::Context& ui):\n"
             "inspector.Render(ui, fileSource, {{\n"
@@ -493,7 +692,7 @@ keel::String GenerateDataInspectorCode(const ShowroomContext&) {
         "#include \"guikit/inspector.hpp\"\n\n"
         "// Zero-I/O in-memory or custom IInspectSource inspector\n"
         "guikit::inspector::InMemoryInspectSource memSource;\n"
-        "guikit::inspector::InspectorView inspector;\n"
+        "guikit::inspector::DataInspector inspector;\n"
         "inspector.OpenTarget(\"{}\");\n\n"
         "// Inside OnRender(guikit::Context& ui):\n"
         "inspector.Render(ui, memSource, {{\n"
@@ -507,8 +706,8 @@ keel::String GenerateDataInspectorCode(const ShowroomContext&) {
 }
 
 void ReleaseDataInspectorDemoBuffers() noexcept {
-    s_insp.stageView.Clear();
-    s_insp.modalView.Close();
+    s_insp.stageInspector.Clear();
+    s_insp.modalInspector.Close();
     s_insp.memSource.Clear();
     s_insp.fileSource.InvalidateAll();
     s_insp.initialized = false;
